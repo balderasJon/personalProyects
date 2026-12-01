@@ -362,5 +362,5 @@ function abrir(id){
     });
 }
 function o_ref(p,precio){return !!referencia(p,precio)||+p.precioMexico>0}
-window.PCPub={abrir:abrir,textos:textos,dibujar:dibujar,FORMATOS:FORMATOS,ESTILOS:ESTILOS,textoFacebook:textoFacebook,textoWhatsApp:textoWhatsApp,textoInstagram:textoInstagram};
+window.PCPub={opcionesPrecio:opcionesPrecio,abrir:abrir,textos:textos,dibujar:dibujar,FORMATOS:FORMATOS,ESTILOS:ESTILOS,textoFacebook:textoFacebook,textoWhatsApp:textoWhatsApp,textoInstagram:textoInstagram};
 })();

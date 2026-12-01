@@ -134,6 +134,48 @@ function ventaForm(id,pid){
   });
 }
 
+/* ================= apartar un juguete (venta en estado «Apartado») ================= */
+function apartarForm(pid){
+  var p=d().D.productos[pid];if(!p)return;p=Object.assign({id:pid},p);
+  var disp=Math.max(0,(+p.cantidad||0)-PC.vendidasDe(pid)),x=d().PRECIOS[pid]||{};
+  if(disp<=0){PC.toast('No hay piezas disponibles para apartar');return}
+  var ops=window.PCPub&&window.PCPub.opcionesPrecio?window.PCPub.opcionesPrecio(p,x):[];
+  var pre0=+p.precioObjetivo>0?Math.round(+p.precioObjetivo):(x.ok&&x.sugerido?Math.round(+x.sugerido):'');
+  var min=x.ok&&+x.minimo>0?+x.minimo:(+p.precioMinimo||0);
+  PC.openModal(head('Apartar juguete')+form(
+    '<p class="small muted" style="margin:0"><b>'+esc(p.nombre)+'</b> · '+num(disp)+' pieza'+(disp===1?'':'s')+' disponible'+(disp===1?'':'s')+'. La pieza queda reservada para el cliente: deja de contar como disponible y la aplicación te avisa si está publicada en otros canales.</p>'+
+    '<div class="form">'+
+      fld('aPre','Precio al que se venderá (por pieza)','<input class="inp num" id="aPre" name="precio" type="number" min="0" step="0.01" required value="'+esc(pre0)+'">'+
+        (ops.length?'<div class="pub-pre" role="group" aria-label="Elegir precio">'+ops.map(function(o){return '<button type="button" class="btn sm" data-ap="'+o.v+'" aria-pressed="'+(o.v===pre0)+'">'+esc(o.t)+' <b>'+money(o.v)+'</b></button>'}).join('')+'</div>':''),
+        min>0?'Tu mínimo es '+money(min)+'.':null,true)+
+      fld('aCan','Piezas a apartar','<input class="inp num" id="aCan" name="cantidad" type="number" min="1" max="'+disp+'" step="1" required value="1">')+
+      fld('aFec','Fecha del apartado','<input class="inp" id="aFec" name="fecha" type="date" required value="'+esc(PC.today())+'">')+
+      fld('aCli','Cliente','<input class="inp" id="aCli" name="cliente" maxlength="80" required placeholder="Nombre o perfil de quien lo aparta">',null,true)+
+      fld('aPla','¿Por dónde te contactó?','<select class="sel" id="aPla" name="plataformaId">'+optPlats('')+'</select>','Opcional: sirve para saber qué canal vende más.',true)+
+      fld('aNot','Notas','<textarea class="inp" id="aNot" name="notas" maxlength="400" placeholder="Punto y hora de entrega, anticipo acordado, fecha límite…"></textarea>',null,true)+
+    '</div><div id="aRes"></div>'+pie('Apartar')),
+  function(el){
+    var g=function(s){return el.querySelector(s)},pr=g('#aPre'),cn=g('#aCan');
+    function marca(){var v=Math.round(n(pr.value));el.querySelectorAll('[data-ap]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.ap===v?'true':'false')})}
+    function resumen(){var q=Math.max(1,Math.round(n(cn.value))),v=n(pr.value),out='';
+      if(v>0)out+='<div class="callout small">Total a cobrar: <b>'+money2(v*q)+'</b>'+(q>1?' ('+num(q)+' × '+money2(v)+')':'')+(x.ok&&x.costo?' · ganancia estimada '+money2((v-x.costo)*q)+' (sin gastos de envío o comisiones)':'')+'</div>';
+      if(q>disp)out+='<p class="warnline bad">Solo hay '+num(disp)+' pieza'+(disp===1?'':'s')+' disponible'+(disp===1?'':'s')+'.</p>';
+      else if(v>0&&min>0&&v<min)out+='<p class="warnline bad">El precio está debajo de tu mínimo ('+money(min)+'): perderías dinero en esta venta.</p>';
+      g('#aRes').innerHTML=out;marca()}
+    el.querySelectorAll('[data-ap]').forEach(function(b){b.addEventListener('click',function(){pr.value=b.dataset.ap;resumen()})});
+    [pr,cn].forEach(function(c){c.addEventListener('input',resumen)});resumen();
+    setTimeout(function(){g('#aCli').focus()},0);
+    enviar(el,function(fo){var q=Math.max(1,Math.round(n(cn.value))),v=n(pr.value);
+      if(!(v>0)){PC.toast('Indica el precio al que se venderá');pr.focus();return}
+      if(q>disp){PC.toast('Solo hay '+disp+' pieza(s) disponible(s)');cn.focus();return}
+      var pl=g('#aPla').value;
+      return PC.api('POST','ventas',{productoId:pid,cantidad:q,precio:v,estado:'apartado',fecha:g('#aFec').value||PC.today(),cliente:g('#aCli').value.trim(),notas:g('#aNot').value.trim(),
+        plataformaId:pl||null,canal:'',publicacionId:null,loteId:null,precioPublicado:null,descuento:0,gastos:[],retencionIsr:0,retencionIva:0})
+        .then(function(r){return PC.cargar().then(function(){PC.closeModal();PC.toast('Apartado '+r.folio+': '+num(q)+' × '+money(v)+' para '+((r.venta&&r.venta.cliente)||'el cliente'))})});
+    });
+  });
+}
+
 /* ================= detalle de la venta ================= */
 function fila(l,v){return '<div class="dt"><dt>'+l+'</dt><dd>'+v+'</dd></div>'}
 function detalle(id){
@@ -362,5 +404,5 @@ function vistaReal(body){var f=st.real,k=++f.pide;
   },err);
 }
 
-window.PCV={ventaForm:ventaForm,detalle:detalle,cobroForm:cobroForm,render:render,plataformas:plataformas};
+window.PCV={apartarForm:apartarForm,ventaForm:ventaForm,detalle:detalle,cobroForm:cobroForm,render:render,plataformas:plataformas};
 })();

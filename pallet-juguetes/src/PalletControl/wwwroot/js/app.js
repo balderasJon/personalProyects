@@ -442,8 +442,8 @@ function etiquetasDe(p,d,bajo){
   if(d<=0)E.push({k:'agotado',t:'Agotado',c:'gris'});
   else if(bajo>0&&d<=bajo)E.push({k:'pocas',t:'Quedan '+d,c:'warn',title:'Pocas piezas disponibles'});
   else E.push({k:'disponible',t:'Disponible',c:'ok'});
-  var ap=list('ventas').filter(function(v){return v.productoId===p.id&&v.estado==='apartado'}).reduce(function(a,v){return a+netas(v)},0);
-  if(ap>0)E.push({k:'apartado',t:'Apartado ('+ap+')',c:'warn',title:'Piezas apartadas sin entregar'});
+  var apv=list('ventas').filter(function(v){return v.productoId===p.id&&v.estado==='apartado'}),ap=apv.reduce(function(a,v){return a+netas(v)},0);
+  if(ap>0)E.push({k:'apartado',t:'Apartado ('+ap+')',c:'warn',title:'Apartado: '+apv.map(function(v){return netas(v)+' × '+money(+v.precio)+(v.cliente?' para '+v.cliente:'')}).join(' · ')});
   var pubs=PUBS.filter(function(u){return u.productoId===p.id&&u.estatus==='publicado'}),vistos={};
   pubs.forEach(function(u){var pl=PLATS.filter(function(q){return q.id===u.plataformaId})[0];if(!pl||vistos[pl.id])return;vistos[pl.id]=1;
     var cod=pl.codigo||'',n=cod==='facebook_marketplace'?'Marketplace':cod==='facebook'?'Facebook':cod==='whatsapp'?'WhatsApp':cod.indexOf('ml_')===0?'Mercado Libre':pl.nombre;
@@ -487,7 +487,7 @@ function renderInv(s){
     ETQ_DEF.filter(function(e){return cuenta[e[0]]}).map(function(e){return '<button type="button" class="etq '+e[2]+'" data-etq="'+e[0]+'" aria-pressed="'+(INV_ETQ===e[0])+'">'+esc(e[1])+' · '+cuenta[e[0]]+'</button>'}).join('');
   var R=INV_ETQ?base.filter(function(r){return r.E.some(function(e){return e.k===INV_ETQ})}):base;
   if(!R.length){body.innerHTML='<div class="empty"><p class="muted">Ningún juguete coincide con los filtros.</p></div>';return}
-  function acciones(p,d,cls){return '<button class="btn '+cls+'" type="button" data-publicar="'+p.id+'"'+(d<=0?' disabled':'')+' title="Elige formato y estilo: historia de WhatsApp o Instagram, Facebook, grupos o Marketplace">Publicar</button><button class="btn '+cls+'" type="button" data-sell="'+p.id+'"'+(d<=0?' disabled':'')+'>Vender</button><button class="btn '+cls+'" type="button" data-editp="'+p.id+'">Editar</button>'}
+  function acciones(p,d,cls){return '<button class="btn '+cls+'" type="button" data-publicar="'+p.id+'"'+(d<=0?' disabled':'')+' title="Elige formato y estilo: historia de WhatsApp o Instagram, Facebook, grupos o Marketplace">Publicar</button><button class="btn '+cls+'" type="button" data-apartar="'+p.id+'"'+(d<=0?' disabled':'')+' title="Reservar para un cliente e indicar el precio de venta">Apartar</button><button class="btn '+cls+'" type="button" data-sell="'+p.id+'"'+(d<=0?' disabled':'')+'>Vender</button><button class="btn '+cls+'" type="button" data-editp="'+p.id+'">Editar</button>'}
   function etqs(E){return '<div class="etqs">'+E.map(function(e){return etq(e.t,e.c,e.title)}).join('')+'</div>'}
   if(INV_VISTA==='tarjetas'){
     body.innerHTML='<div class="inv-grid">'+R.map(function(r){var p=r.p,d=r.d,x=PRECIOS[p.id]||{},im=imgPrincipal(p.id),po=+p.precioObjetivo||0;
@@ -876,7 +876,7 @@ function detalleForm(id){
     (p.accesoriosIncluidos?'<div><h3>Accesorios incluidos</h3><p class="small">'+esc(p.accesoriosIncluidos)+'</p></div>':'')+
     (p.caracteristicas?'<div><h3>Características</h3><p class="pre small">'+esc(p.caracteristicas)+'</p></div>':'')+
     (p.notas?'<div><h3>Notas</h3><p class="pre small">'+esc(p.notas)+'</p></div>':'')+
-    '<div class="pf">'+(p.codigoBarras?'<button class="btn" type="button" id="detCompletar" title="Consulta el código de barras y llena solo los campos vacíos (no cambia lo que ya capturaste)">Completar datos desde UPCitemdb</button>':'<span></span>')+'<div class="row"><button class="btn" type="button" data-publicar="'+esc(id)+'"'+(disp<=0?' disabled':'')+'>Preparar publicación</button><button class="btn" type="button" data-sell="'+esc(id)+'"'+(disp<=0?' disabled':'')+'>Vender</button><button class="btn primary" type="button" data-editp="'+esc(id)+'">Editar</button></div></div>',
+    '<div class="pf">'+(p.codigoBarras?'<button class="btn" type="button" id="detCompletar" title="Consulta el código de barras y llena solo los campos vacíos (no cambia lo que ya capturaste)">Completar datos desde UPCitemdb</button>':'<span></span>')+'<div class="row"><button class="btn" type="button" data-publicar="'+esc(id)+'"'+(disp<=0?' disabled':'')+'>Preparar publicación</button><button class="btn" type="button" data-apartar="'+esc(id)+'"'+(disp<=0?' disabled':'')+'><i class="bi bi-bookmark-check" aria-hidden="true"></i>Apartar</button><button class="btn" type="button" data-sell="'+esc(id)+'"'+(disp<=0?' disabled':'')+'>Vender</button><button class="btn primary" type="button" data-editp="'+esc(id)+'">Editar</button></div></div>',
   function(el){
     var bc=el.querySelector('#detCompletar');
     if(bc)bc.addEventListener('click',function(){bc.disabled=true;bc.textContent='Consultando…';
@@ -1246,6 +1246,7 @@ document.addEventListener('click',function(e){
   else if(t.dataset.editp)productoForm(t.dataset.editp);
   else if(t.dataset.det)detalleForm(t.dataset.det);
   else if(t.dataset.sell)ventaForm(null,t.dataset.sell);
+  else if(t.dataset.apartar){if(window.PCV)window.PCV.apartarForm(t.dataset.apartar)}
   else if(t.dataset.editv){if(window.PCV)window.PCV.detalle(t.dataset.editv)}
   else if(t.dataset.cobro){if(window.PCV)window.PCV.cobroForm(t.dataset.cobro)}
   else if(t.dataset.adv)advance(t.dataset.adv,t.dataset.to);

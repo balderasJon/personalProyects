@@ -71,6 +71,10 @@ Estas reglas se revisan en el servidor (no solo en la pantalla), así se respeta
 
 Si la tienes abierta en varias pestañas o dispositivos, los demás se actualizan solos en unos 4 segundos.
 
+### Apartar un juguete
+
+Botón **Apartar** (inventario o ficha): indica el **precio al que se venderá** (o elige con un clic objetivo, sugerido, intermediario, mínimo o precio en México), las piezas, el cliente y notas. Queda como venta **Apartada**: la pieza deja de estar disponible y en **Ventas** se marca pagada, se registra el cobro y se entrega.
+
 ### Preparar publicación (formato, estilo creativo y textos)
 
 En la ficha del juguete (o **Publicar** en el Inventario):

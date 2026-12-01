@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-01 · Apartar un juguete con su precio de venta
+
+**Agregado**: botón **Apartar** en las tarjetas y la tabla del inventario y en la ficha del juguete. Abre una ventana corta:
+- **Precio al que se venderá (por pieza)**, con botones de un clic: tu precio objetivo, sugerido, intermediario, mínimo y precio en México.
+- Piezas a apartar (no más de las disponibles), fecha, cliente (obligatorio), por dónde te contactó (opcional) y notas (entrega, anticipo acordado…).
+- Muestra el total a cobrar, la ganancia estimada (sin gastos de envío o comisiones) y avisa si el precio queda debajo del mínimo.
+
+Registra una venta en estado **Apartado** con ese precio (el mismo registro que ya existía en Ventas): la pieza deja de contar como disponible, la etiqueta «Apartado» del inventario muestra precio y cliente, y en Ventas sigue el flujo de siempre (Marcar pagado → Registrar cobro → Entregado). Sin cambios en el servidor ni en las reglas de negocio.
+
+**Archivos**: `wwwroot/js/ventas.js` (`apartarForm`), `wwwroot/js/app.js` (botones y etiqueta), `wwwroot/js/publicar.js` (se comparte `opcionesPrecio`), `wwwroot/css/tema.css` (acciones de la tarjeta en 2 × 2).
+
 ## 2026-11-28 · Precio en México como opción de «Precio a publicar»
 
 **Agregado**: debajo de «Precio a publicar» hay botones de un clic: **Tu precio objetivo**, **Sugerido**, **Intermediario** (mínimo + 50 %), **Mínimo** y **Precio en México** (solo los que existan para el juguete). El campo sigue tomando por defecto tu precio objetivo; el botón del precio elegido queda marcado. Si publicas al precio en México o más, el estilo OFERTA no muestra «en tiendas» tachado ni % de ahorro (solo aparece cuando hay ahorro real).

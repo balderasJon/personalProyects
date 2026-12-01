@@ -336,3 +336,9 @@ a.btn{display:inline-flex}
 @media (max-width:420px){.pub-fmt{padding:8px}.pub-fmt small{display:none}.pub-est small{display:none}.pub-est canvas{max-height:150px}}
 .pub-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pub-pre .btn[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
+/* Tarjeta del inventario: 4 acciones (Publicar, Apartar, Vender, Editar) en 2 × 2 */
+.jc-acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jc-acc .btn{justify-content:center;min-width:0}
+/* Botón de precio elegido: también con el foco puesto en otro botón */
+.pub-pre .btn[aria-pressed=true]{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--fg)!important;font-weight:600}
+.pub-pre .btn[aria-pressed=false]:focus:not(:focus-visible){background:var(--surface)}
