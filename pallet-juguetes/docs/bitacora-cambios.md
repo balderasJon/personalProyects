@@ -2,11 +2,20 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-12 · Catálogo: descripción breve y sin avisos de disponibilidad
+
+**Cambiado**
+- Se quitaron del catálogo los avisos «¡Quedan N!» / «¡Última pieza!» y la palabra «disponibles» de la portada (ahora dice, por ejemplo, «11 juguetes»).
+- Cada ficha muestra una **descripción breve**: la primera frase de la *descripción comercial* del juguete o, si no tiene, sus *características* (hasta unos 140 caracteres). Nunca se inventa; si el juguete no tiene ninguna, la ficha va sin descripción y la ventana avisa cuántos están así.
+- Para que quepa sin achicar la foto, las páginas pasan a **3 columnas × 2 filas** (siguen siendo 6 juguetes por página).
+
+**Archivos**: `wwwroot/js/catalogo.js`.
+
 ## 2026-12-12 · Catálogo en PDF para compartir
 
 **Agregado**: botón **Catálogo** en Inventario. Arma un PDF tamaño A4 listo para mandar por WhatsApp o correo:
 - **Portada** colorida con el título, el subtítulo (por omisión, el mes y año), cuántos juguetes hay disponibles, las categorías y un collage de hasta 6 fotos con su precio.
-- **Fichas de 6 juguetes por página**, ordenadas por categoría: foto, categoría (con color propio), nombre, condición, precio destacado y aviso «¡Quedan N!» / «¡Última pieza!» cuando hay 3 piezas o menos. Número de página al pie.
+- **Fichas de 6 juguetes por página**, ordenadas por categoría: foto, categoría (con color propio), nombre, condición, precio destacado Número de página al pie.
 - Solo juguetes **disponibles** (sin agotados ni apartados) con **tu precio** (objetivo o, si no hay, el sugerido). Sin datos de contacto. Los que no tienen precio no se pueden incluir; los que no tienen foto salen con «Foto próximamente».
 - Antes de generarlo se pueden quitar juguetes (se recuerdan para la próxima vez) y cambiar título y subtítulo. En el celular, **Compartir** abre el menú del teléfono cuando el navegador lo permite.
 

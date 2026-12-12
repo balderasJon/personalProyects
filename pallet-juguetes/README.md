@@ -73,7 +73,7 @@ Si la tienes abierta en varias pestañas o dispositivos, los demás se actualiza
 
 ### Catálogo para compartir
 
-Inventario → **Catálogo**: genera un PDF con portada y fichas (6 por página) de los juguetes disponibles, con foto, categoría, condición y tu precio. Puedes quitar juguetes y cambiar el título antes de generarlo. Se descarga y, en el celular, se puede compartir directo.
+Inventario → **Catálogo**: genera un PDF con portada y fichas (6 por página) de los juguetes disponibles, con foto, categoría, una descripción breve, condición y tu precio. Puedes quitar juguetes y cambiar el título antes de generarlo. Se descarga y, en el celular, se puede compartir directo.
 
 ### Apartar un juguete
 
