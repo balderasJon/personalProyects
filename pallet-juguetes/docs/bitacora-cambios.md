@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-12 · Catálogo en PDF para compartir
+
+**Agregado**: botón **Catálogo** en Inventario. Arma un PDF tamaño carta internacional (A4) listo para mandar por WhatsApp o correo:
+- **Portada** colorida con el título, el subtítulo (por omisión, el mes y año), cuántos juguetes hay disponibles, las categorías y un collage de hasta 6 fotos con su precio.
+- **Fichas de 6 juguetes por página**, ordenadas por categoría: foto, categoría (con color propio), nombre, condición, precio destacado y aviso «¡Quedan N!» / «¡Última pieza!» cuando hay 3 piezas o menos. Número de página al pie.
+- Solo juguetes **disponibles** (sin agotados ni apartados) con **tu precio** (objetivo o, si no hay, el sugerido). Sin datos de contacto. Los que no tienen precio no se pueden incluir; los que no tienen foto salen con «Foto próximamente».
+- Antes de generarlo se pueden quitar juguetes (se recuerdan para la próxima vez) y cambiar título y subtítulo. En el celular, **Compartir** abre el menú del teléfono cuando el navegador lo permite.
+
+El PDF se genera en el navegador, sin librerías nuevas ni internet (cada página es una imagen). Sin cambios en el servidor.
+
+**Archivos**: `wwwroot/js/catalogo.js` (nuevo), `wwwroot/index.html` (botón y script), `wwwroot/js/app.js` (acción «catalogo»), `wwwroot/css/tema.css` (ventana).
+
 ## 2026-12-01 · Apartar un juguete con su precio de venta
 
 **Agregado**: botón **Apartar** en las tarjetas y la tabla del inventario y en la ficha del juguete. Abre una ventana corta:

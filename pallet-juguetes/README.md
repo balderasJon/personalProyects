@@ -71,6 +71,10 @@ Estas reglas se revisan en el servidor (no solo en la pantalla), así se respeta
 
 Si la tienes abierta en varias pestañas o dispositivos, los demás se actualizan solos en unos 4 segundos.
 
+### Catálogo para compartir
+
+Inventario → **Catálogo**: genera un PDF con portada y fichas (6 por página) de los juguetes disponibles, con foto, categoría, condición y tu precio. Puedes quitar juguetes y cambiar el título antes de generarlo. Se descarga y, en el celular, se puede compartir directo.
+
 ### Apartar un juguete
 
 Botón **Apartar** (inventario o ficha): indica el **precio al que se venderá** (o elige con un clic objetivo, sugerido, intermediario, mínimo o precio en México), las piezas, el cliente y notas. Queda como venta **Apartada**: la pieza deja de estar disponible y en **Ventas** se marca pagada, se registra el cobro y se entrega.

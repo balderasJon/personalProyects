@@ -342,3 +342,19 @@ a.btn{display:inline-flex}
 /* Botón de precio elegido: también con el foco puesto en otro botón */
 .pub-pre .btn[aria-pressed=true]{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--fg)!important;font-weight:600}
 .pub-pre .btn[aria-pressed=false]:focus:not(:focus-visible){background:var(--surface)}
+
+/* Catálogo para compartir */
+.panel:has(.catx){max-width:760px}
+.catx{display:flex;flex-direction:column;gap:14px}
+.catx>.pf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.catx>.pf:last-child{border-top:1px solid var(--line);padding-top:14px}
+.cat-lista{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,460px);overflow:auto;padding:2px}
+.cat-it{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.cat-it:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cat-it.sinp{opacity:.6;cursor:not-allowed}
+.cat-it input{width:18px;height:18px;flex:none}
+.cat-it img,.cat-sf{width:48px;height:48px;border-radius:8px;object-fit:contain;background:var(--surface-2);flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.cat-tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.cat-tx b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-tx small{color:var(--fg-2);font-size:.75rem}
+.cat-pr{font-weight:700;white-space:nowrap}

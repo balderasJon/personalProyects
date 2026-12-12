@@ -1240,6 +1240,7 @@ document.addEventListener('click',function(e){
   }
   else if(act==='verPublicaciones'){if(window.PCA){go('analisis');window.PCA.irA('publicaciones')}}
   else if(act==='escanear')escanearForm();
+  else if(act==='catalogo'){if(window.PCCat)window.PCCat.abrir()}
   else if(t.id==='tcBtn')tcForm();
   else if(t.dataset.go)go(t.dataset.go);
   else if(t.dataset.publicar){if(window.PCPub)window.PCPub.abrir(t.dataset.publicar)}

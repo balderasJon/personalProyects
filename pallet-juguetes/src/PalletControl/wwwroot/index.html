@@ -101,7 +101,7 @@
 <!-- INVENTARIO -->
 <section class="view" data-view="inventario" hidden>
   <div class="head"><div><p class="eyebrow">Hoja de inventario</p><h2>Juguetes del pallet</h2><p class="muted small" id="invSub"></p></div>
-    <div class="row"><button class="btn" data-act="importar"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Importar desde Excel</button><button class="btn" data-act="completarTodos" id="btnCompletarTodos" hidden>Completar datos</button><button class="btn" data-act="escanear"><i class="bi bi-upc-scan" aria-hidden="true"></i>Escanear código</button><button class="btn primary" data-act="nuevoProducto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Juguete</button></div></div>
+    <div class="row"><button class="btn" data-act="importar"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Importar desde Excel</button><button class="btn" data-act="completarTodos" id="btnCompletarTodos" hidden>Completar datos</button><button class="btn" data-act="catalogo" title="PDF con foto y precio de los juguetes disponibles, para compartir"><i class="bi bi-book" aria-hidden="true"></i>Catálogo</button><button class="btn" data-act="escanear"><i class="bi bi-upc-scan" aria-hidden="true"></i>Escanear código</button><button class="btn primary" data-act="nuevoProducto"><i class="bi bi-plus-lg" aria-hidden="true"></i>Juguete</button></div></div>
   <div id="invValor"></div>
   <div class="filters">
     <input class="inp" id="fBuscar" type="search" placeholder="Buscar por código, código de barras, nombre o categoría" aria-label="Buscar">
@@ -209,6 +209,7 @@
 <script src="js/comercial.js"></script>
 <script src="js/integraciones.js"></script>
 <script src="js/publicar.js"></script>
+<script src="js/catalogo.js"></script>
 <script src="js/analisis.js"></script>
 <script src="js/layout.js"></script>
 </body>
