@@ -1,13 +1,14 @@
 /* Catálogo para compartir: PDF con portada y fichas (6 por página) de los juguetes disponibles, con su foto y el precio elegido.
    Se dibuja en el navegador (canvas) y se arma el PDF aquí mismo, sin librerías ni internet: cada página es una imagen JPEG.
    Solo usa datos capturados: nombre, categoría, condición, piezas disponibles, foto y el precio elegido: al público (objetivo o, si no hay, el sugerido),
-   intermediario (mínimo + 50 %) o manual (escrito por juguete solo para el catálogo; no modifica los precios guardados). */
+   intermediario (mínimo + 50 %), manual (escrito por juguete solo para el catálogo; no modifica los precios guardados) o sin precios. */
 (function(){
 'use strict';
 var PC=window.PC,esc=PC.esc,money=PC.money,num=PC.num,fld=PC.fld,head=PC.head;
 var TIPOS={publico:{t:'Al público',ay:'Tu precio objetivo (o, si no tiene, el sugerido).'},
   interm:{t:'Intermediario',ay:'Precio mínimo + 50 %, redondeado al peso hacia arriba. Útil para revendedores.'},
-  manual:{t:'Manual',ay:'Escribe el precio de cada juguete; se guarda solo para el catálogo, no cambia sus precios.'}};
+  manual:{t:'Manual',ay:'Escribe el precio de cada juguete; se guarda solo para el catálogo, no cambia sus precios.'},
+  ninguno:{t:'Sin precios',ay:'El catálogo no muestra ningún precio (ni en la portada ni en las fichas). Se pueden incluir todos los juguetes disponibles.'}};
 var PREF='pallet-catalogo-prefs',W=1240,H=1754;          // A4 vertical a 150 ppp
 var SANS='Inter, "Segoe UI", Roboto, Arial, sans-serif';
 var COLORES=['#7C3AED','#EC4899','#F97316','#0EA5E9','#10B981','#EAB308','#EF4444','#6366F1'];
@@ -61,7 +62,7 @@ function portada(o,J,imgs){var c=document.createElement('canvas');c.width=W;c.he
   var s=300;con.forEach(function(j,k){var pos=P[k],im=imgs[J.indexOf(j)];x.save();x.translate(W*pos[0],H*pos[1]);x.rotate(pos[2]);
     x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff';x.fillRect(-s/2,-s/2,s,s+60);x.shadowColor='transparent';
     x.fillStyle='#F8FAFC';x.fillRect(-s/2+18,-s/2+18,s-36,s-36);foto(x,im,-s/2+18,-s/2+18,s-36,s-36,8);
-    x.fillStyle='#BE185D';fuente(x,900,34);x.textAlign='center';x.fillText(money(j.precio),0,s/2+40);x.textAlign='left';x.restore()});
+    if(j.precio>0){x.fillStyle='#BE185D';fuente(x,900,34);x.textAlign='center';x.fillText(money(j.precio),0,s/2+40)}x.textAlign='left';x.restore()});
   if(!con.length){fuente(x,700,44);x.fillStyle='rgba(255,255,255,.9)';x.fillText('¡Juguetes para todas las edades!',90,H*0.7)}
   return c}
 
@@ -128,7 +129,7 @@ function abrir(){
   (pr.quitados||[]).forEach(function(id){quitados[id]=1});
   if(!J.length){PC.toast('No hay juguetes con piezas disponibles para el catálogo');return}
   PC.openModal(head('Catálogo para compartir')+
-    '<div class="catx"><p class="small muted" style="margin:0">PDF con portada y fichas de los juguetes <b>disponibles</b> (sin agotados ni apartados), con su foto, una descripción breve (de su descripción comercial o características) y el precio que elijas. Quita los que no quieras incluir.</p>'+
+    '<div class="catx"><p class="small muted" style="margin:0">PDF con portada y fichas de los juguetes <b>disponibles</b> (sin agotados ni apartados), con su foto, una descripción breve (de su descripción comercial o características) y el precio que elijas (o sin precios). Quita los que no quieras incluir.</p>'+
     '<div><span class="lbl">Precio del catálogo</span><div class="cat-tipos" role="group" aria-label="Precio del catálogo">'+Object.keys(TIPOS).map(function(k){return '<button class="btn sm" type="button" data-tipo="'+k+'" aria-pressed="'+(k===tipo)+'">'+TIPOS[k].t+'</button>'}).join('')+'</div><p class="small muted" id="cTipoAy" style="margin:4px 0 0"></p></div>'+
     '<div class="form">'+fld('cTit','Título','<input class="inp" id="cTit" maxlength="60" value="'+esc(pr.titulo||'Catálogo de juguetes')+'">')+
       fld('cSub','Subtítulo','<input class="inp" id="cSub" maxlength="40" value="'+esc(sub)+'">','Por ejemplo, el mes o la temporada.')+'</div>'+
@@ -143,14 +144,16 @@ function abrir(){
     el.querySelectorAll('[data-close2]').forEach(function(b){b.addEventListener('click',PC.closeModal)});
     function q(a,id){return el.querySelector('['+a+'="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]')}
     /** Precio de cada juguete según el tipo elegido (manual: lo escrito en su casilla). */
-    function precioDe(j){if(tipo==='interm')return j.interm;if(tipo==='manual'){var v=Math.round(+q('data-man',j.p.id).value||0);return v>0?v:0}return j.publico}
+    function precioDe(j){if(tipo==='ninguno')return 0;if(tipo==='interm')return j.interm;if(tipo==='manual'){var v=Math.round(+q('data-man',j.p.id).value||0);return v>0?v:0}return j.publico}
+    /** Entra al PDF si tiene el precio elegido, o siempre cuando el catálogo va sin precios. */
+    function incluible(j){return tipo==='ninguno'||j.precio>0}
     function elegidos(){return J.filter(function(j){var c=q('data-cat',j.p.id);return c&&c.checked&&!c.disabled}).map(function(j){return Object.assign({},j,{precio:precioDe(j)})})}
     /** Aplica el tipo de precio: muestra el precio o la casilla manual y desactiva los que no tienen ese precio. */
     function aplicarTipo(){el.querySelectorAll('[data-tipo]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tipo===tipo))});g('#cTipoAy').textContent=TIPOS[tipo].ay;
-      J.forEach(function(j){var c=q('data-cat',j.p.id),s=q('data-pr',j.p.id),m=q('data-man',j.p.id),v=tipo==='manual'?1:precioDe(j);
-        m.hidden=tipo!=='manual';s.hidden=tipo==='manual';s.textContent=v>0?money(v):(tipo==='interm'?'Sin mínimo':'Sin precio');
+      J.forEach(function(j){var c=q('data-cat',j.p.id),s=q('data-pr',j.p.id),m=q('data-man',j.p.id),v=tipo==='manual'||tipo==='ninguno'?1:precioDe(j);
+        m.hidden=tipo!=='manual';s.hidden=tipo==='manual'||tipo==='ninguno';s.textContent=v>0?money(v):(tipo==='interm'?'Sin mínimo':'Sin precio');
         c.disabled=!(v>0);c.closest('.cat-it').classList.toggle('sinp',!(v>0));if(!(v>0))c.checked=false;else if(!quitados[j.p.id])c.checked=true});cuenta()}
-    function cuenta(){var e=elegidos().filter(function(j){return j.precio>0}),sf=e.filter(function(j){return !j.foto}).length,sp=J.filter(function(j){return !(precioDe(j)>0)}).length,
+    function cuenta(){var e=elegidos().filter(incluible),sf=e.filter(function(j){return !j.foto}).length,sp=tipo==='ninguno'?0:J.filter(function(j){return !(precioDe(j)>0)}).length,
         sm=tipo==='manual'?J.filter(function(j){var c=q('data-cat',j.p.id);return c.checked&&!(precioDe(j)>0)}).length:0;
       g('#cCuenta').textContent=e.length+' de '+J.length+' juguetes · '+(e.length?Math.ceil(e.length/6)+1:0)+' páginas';
       g('#cAviso').textContent=[sf?sf+' sin foto (aparecen con «Foto próximamente»; agrégala en Editar para que se vean mejor).':'',tipo==='manual'?(sm?sm+(sm>1?' marcados':' marcado')+' sin precio: escríbelo en su casilla o no se incluye'+(sm>1?'n.':'.'):''):sp?sp+(tipo==='interm'?' sin precio intermediario: captura su precio mínimo para incluirlos.':' sin precio: captura su precio objetivo para incluirlos.'):'',(function(){var n=e.filter(function(j){return !j.desc}).length;return n?n+' sin descripción (captura su descripción comercial o características para que se vea).':''})()].filter(Boolean).join(' ');
@@ -163,7 +166,7 @@ function abrir(){
     ['#cTit','#cSub'].forEach(function(s){g(s).addEventListener('input',function(){pdf=null;g('#cShare').hidden=true})});
     aplicarTipo();
     function nombre(){return archivoDe(g('#cTit').value)}
-    g('#cGen').addEventListener('click',function(){var e=elegidos().filter(function(j){return j.precio>0}),b=this;if(!e.length){g('#cEstado').textContent='Ningún juguete marcado tiene precio.';return}b.disabled=true;g('#cEstado').textContent='Preparando…';
+    g('#cGen').addEventListener('click',function(){var e=elegidos().filter(incluible),b=this;if(!e.length){g('#cEstado').textContent='Ningún juguete marcado tiene precio.';return}b.disabled=true;g('#cEstado').textContent='Preparando…';
       guardar({titulo:g('#cTit').value.trim(),tipo:tipo,manual:manual,quitados:Object.keys(quitados)});
       var o={titulo:g('#cTit').value.trim()||'Catálogo de juguetes',subtitulo:g('#cSub').value.trim()};
       ((document.fonts&&document.fonts.ready)||Promise.resolve()).then(function(){return generar(o,e,function(i,t){g('#cEstado').textContent='Página '+i+' de '+t+'…'})})

@@ -73,7 +73,7 @@ Si la tienes abierta en varias pestañas o dispositivos, los demás se actualiza
 
 ### Catálogo para compartir
 
-Inventario → **Catálogo**: genera un PDF con portada y fichas (6 por página) de los juguetes disponibles, con foto, categoría, una descripción breve, condición y precio. Eliges qué precio mostrar: **Al público** (tu precio objetivo o, si no hay, el sugerido), **Intermediario** (mínimo + 50 %) o **Manual** (lo escribes por juguete solo para el catálogo; no cambia los precios guardados). Puedes quitar juguetes y cambiar el título antes de generarlo. Se descarga y, en el celular, se puede compartir directo.
+Inventario → **Catálogo**: genera un PDF con portada y fichas (6 por página) de los juguetes disponibles, con foto, categoría, una descripción breve, condición y precio. Eliges qué precio mostrar: **Al público** (tu precio objetivo o, si no hay, el sugerido), **Intermediario** (mínimo + 50 %) **Manual** (lo escribes por juguete solo para el catálogo; no cambia los precios guardados) o **Sin precios** (el PDF no muestra ningún precio). Puedes quitar juguetes y cambiar el título antes de generarlo. Se descarga y, en el celular, se puede compartir directo.
 
 ### Apartar un juguete
 

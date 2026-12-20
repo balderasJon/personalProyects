@@ -2,6 +2,14 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-20 · Catálogo sin precios
+
+**Agregado**: cuarta opción **Sin precios** en «Precio del catálogo». El PDF no muestra ningún precio: ni en las fotos de la portada ni en las fichas (el resto de la ficha queda igual: foto, categoría, nombre, descripción y condición). Con esta opción se pueden incluir todos los juguetes disponibles, aunque no tengan precio capturado.
+
+**Impacto en datos**: ninguno en la BD. La opción se recuerda en `localStorage` (`pallet-catalogo-prefs.tipo = "ninguno"`).
+
+**Archivos**: `wwwroot/js/catalogo.js`.
+
 ## 2026-12-20 · Catálogo: elegir el precio a mostrar
 
 **Agregado**: en la ventana del catálogo, selector **Precio del catálogo** con tres opciones:
