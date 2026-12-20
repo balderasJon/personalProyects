@@ -1,9 +1,13 @@
-/* Catálogo para compartir: PDF con portada y fichas (6 por página) de los juguetes disponibles, con su foto y tu precio.
+/* Catálogo para compartir: PDF con portada y fichas (6 por página) de los juguetes disponibles, con su foto y el precio elegido.
    Se dibuja en el navegador (canvas) y se arma el PDF aquí mismo, sin librerías ni internet: cada página es una imagen JPEG.
-   Solo usa datos capturados: nombre, categoría, condición, piezas disponibles, foto y tu precio (objetivo o, si no hay, el sugerido). */
+   Solo usa datos capturados: nombre, categoría, condición, piezas disponibles, foto y el precio elegido: al público (objetivo o, si no hay, el sugerido),
+   intermediario (mínimo + 50 %) o manual (escrito por juguete solo para el catálogo; no modifica los precios guardados). */
 (function(){
 'use strict';
 var PC=window.PC,esc=PC.esc,money=PC.money,num=PC.num,fld=PC.fld,head=PC.head;
+var TIPOS={publico:{t:'Al público',ay:'Tu precio objetivo (o, si no tiene, el sugerido).'},
+  interm:{t:'Intermediario',ay:'Precio mínimo + 50 %, redondeado al peso hacia arriba. Útil para revendedores.'},
+  manual:{t:'Manual',ay:'Escribe el precio de cada juguete; se guarda solo para el catálogo, no cambia sus precios.'}};
 var PREF='pallet-catalogo-prefs',W=1240,H=1754;          // A4 vertical a 150 ppp
 var SANS='Inter, "Segoe UI", Roboto, Arial, sans-serif';
 var COLORES=['#7C3AED','#EC4899','#F97316','#0EA5E9','#10B981','#EAB308','#EF4444','#6366F1'];
@@ -12,11 +16,13 @@ function guardar(o){try{localStorage.setItem(PREF,JSON.stringify(Object.assign(p
 function d(){return PC.datos()}
 var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-/** Juguetes con piezas disponibles (sin contar vendidas ni apartadas), con su precio. */
+/** Juguetes con piezas disponibles (sin contar vendidas ni apartadas), con su precio al público (objetivo o sugerido)
+    y su precio intermediario (mínimo + 50 %, redondeado hacia arriba al peso). */
 function juguetes(){var D=d();return Object.keys(D.D.productos).map(function(id){var p=Object.assign({id:id},D.D.productos[id]),x=D.PRECIOS[id]||{};
     var disp=Math.max(0,(+p.cantidad||0)-PC.vendidasDe(id)),pr=+p.precioObjetivo>0?+p.precioObjetivo:(x.ok&&+x.sugerido>0?+x.sugerido:0);
     var ls=PC.lotesDe(id).filter(function(l){return l.comercializable&&l.cantidad>0}).sort(function(a,b){return b.cantidad-a.cantidad});
-    var f=PC.imgsDe(id)[0];return {p:p,disp:disp,precio:pr,cond:ls.length?PC.condNombre(ls[0].condicion):'Nuevo',foto:f?f.url:'',cat:String(p.categoria||'').trim(),desc:descBreve(p)}})
+    var mn=x.ok&&+x.minimo>0?+x.minimo:+p.precioMinimo||0,it=mn>0?Math.ceil(PC.precioIntermediario(mn)):0;
+    var f=PC.imgsDe(id)[0];return {p:p,disp:disp,precio:pr,publico:pr,interm:it,cond:ls.length?PC.condNombre(ls[0].condicion):'Nuevo',foto:f?f.url:'',cat:String(p.categoria||'').trim(),desc:descBreve(p)}})
   .filter(function(j){return j.disp>0})
   .sort(function(a,b){return (!a.cat)-(!b.cat)||a.cat.localeCompare(b.cat,'es')||String(a.p.nombre).localeCompare(String(b.p.nombre),'es')})}
 /** Descripción breve (máx. ~140 caracteres): primera frase de la descripción comercial o, si no hay, las características. Nunca se inventa. */
@@ -118,35 +124,47 @@ function archivoDe(t){return (String(t||'catalogo').normalize('NFD').replace(/[�
 
 /* ---------- ventana ---------- */
 function abrir(){
-  var J=juguetes(),pr=prefs(),hoy=new Date(),sub=MESES[hoy.getMonth()]+' '+hoy.getFullYear(),quitados={};
+  var J=juguetes(),pr=prefs(),hoy=new Date(),sub=MESES[hoy.getMonth()]+' '+hoy.getFullYear(),quitados={},tipo=TIPOS[pr.tipo]?pr.tipo:'publico',manual=Object.assign({},pr.manual||{});
   (pr.quitados||[]).forEach(function(id){quitados[id]=1});
   if(!J.length){PC.toast('No hay juguetes con piezas disponibles para el catálogo');return}
   PC.openModal(head('Catálogo para compartir')+
-    '<div class="catx"><p class="small muted" style="margin:0">PDF con portada y fichas de los juguetes <b>disponibles</b> (sin agotados ni apartados), con su foto, una descripción breve (de su descripción comercial o características) y tu precio (el objetivo o, si no tiene, el sugerido). Quita los que no quieras incluir.</p>'+
+    '<div class="catx"><p class="small muted" style="margin:0">PDF con portada y fichas de los juguetes <b>disponibles</b> (sin agotados ni apartados), con su foto, una descripción breve (de su descripción comercial o características) y el precio que elijas. Quita los que no quieras incluir.</p>'+
+    '<div><span class="lbl">Precio del catálogo</span><div class="cat-tipos" role="group" aria-label="Precio del catálogo">'+Object.keys(TIPOS).map(function(k){return '<button class="btn sm" type="button" data-tipo="'+k+'" aria-pressed="'+(k===tipo)+'">'+TIPOS[k].t+'</button>'}).join('')+'</div><p class="small muted" id="cTipoAy" style="margin:4px 0 0"></p></div>'+
     '<div class="form">'+fld('cTit','Título','<input class="inp" id="cTit" maxlength="60" value="'+esc(pr.titulo||'Catálogo de juguetes')+'">')+
       fld('cSub','Subtítulo','<input class="inp" id="cSub" maxlength="40" value="'+esc(sub)+'">','Por ejemplo, el mes o la temporada.')+'</div>'+
     '<div class="pf"><b id="cCuenta"></b><div class="row"><button class="btn sm" type="button" id="cTodos">Marcar todos</button><button class="btn sm" type="button" id="cNinguno">Quitar todos</button></div></div>'+
-    '<div class="cat-lista">'+J.map(function(j){return '<label class="cat-it'+(j.precio>0?'':' sinp')+'"><input type="checkbox" data-cat="'+esc(j.p.id)+'"'+(quitados[j.p.id]||!(j.precio>0)?'':' checked')+(j.precio>0?'':' disabled')+'>'+
+    '<div class="cat-lista">'+J.map(function(j){return '<label class="cat-it"><input type="checkbox" data-cat="'+esc(j.p.id)+'"'+(quitados[j.p.id]?'':' checked')+'>'+
       (j.foto?'<img src="'+esc(j.foto)+'" alt="" loading="lazy">':'<span class="cat-sf" aria-hidden="true"><i class="bi bi-image"></i></span>')+
-      '<span class="cat-tx"><b>'+esc(j.p.nombre)+'</b><small>'+esc([j.cat,j.cond,num(j.disp)+' disp.'].filter(Boolean).join(' · '))+'</small></span><span class="cat-pr">'+(j.precio>0?money(j.precio):'Sin precio')+'</span></label>'}).join('')+'</div>'+
+      '<span class="cat-tx"><b>'+esc(j.p.nombre)+'</b><small>'+esc([j.cat,j.cond,num(j.disp)+' disp.'].filter(Boolean).join(' · '))+'</small></span><span class="cat-pr" data-pr="'+esc(j.p.id)+'"></span><input class="inp num cat-man" type="number" min="1" step="1" inputmode="numeric" aria-label="Precio de '+esc(j.p.nombre)+'" data-man="'+esc(j.p.id)+'" value="'+esc(manual[j.p.id]||(j.publico>0?j.publico:''))+'" hidden></label>'}).join('')+'</div>'+
     '<p class="small muted" id="cAviso" style="margin:0"></p>'+
     '<div class="pf"><span class="small muted" id="cEstado"></span><div class="row"><button class="btn" type="button" data-close2>Cerrar</button><button class="btn" type="button" id="cShare" hidden><i class="bi bi-share" aria-hidden="true"></i>Compartir</button><button class="btn primary" type="button" id="cGen"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Generar PDF</button></div></div></div>',
   function(el){
     var g=function(s){return el.querySelector(s)},pdf=null;
     el.querySelectorAll('[data-close2]').forEach(function(b){b.addEventListener('click',PC.closeModal)});
-    function elegidos(){return J.filter(function(j){var c=el.querySelector('[data-cat="'+j.p.id+'"]');return c&&c.checked})}
-    function cuenta(){var e=elegidos(),sf=e.filter(function(j){return !j.foto}).length,sp=J.filter(function(j){return !(j.precio>0)}).length;
+    function q(a,id){return el.querySelector('['+a+'="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]')}
+    /** Precio de cada juguete según el tipo elegido (manual: lo escrito en su casilla). */
+    function precioDe(j){if(tipo==='interm')return j.interm;if(tipo==='manual'){var v=Math.round(+q('data-man',j.p.id).value||0);return v>0?v:0}return j.publico}
+    function elegidos(){return J.filter(function(j){var c=q('data-cat',j.p.id);return c&&c.checked&&!c.disabled}).map(function(j){return Object.assign({},j,{precio:precioDe(j)})})}
+    /** Aplica el tipo de precio: muestra el precio o la casilla manual y desactiva los que no tienen ese precio. */
+    function aplicarTipo(){el.querySelectorAll('[data-tipo]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tipo===tipo))});g('#cTipoAy').textContent=TIPOS[tipo].ay;
+      J.forEach(function(j){var c=q('data-cat',j.p.id),s=q('data-pr',j.p.id),m=q('data-man',j.p.id),v=tipo==='manual'?1:precioDe(j);
+        m.hidden=tipo!=='manual';s.hidden=tipo==='manual';s.textContent=v>0?money(v):(tipo==='interm'?'Sin mínimo':'Sin precio');
+        c.disabled=!(v>0);c.closest('.cat-it').classList.toggle('sinp',!(v>0));if(!(v>0))c.checked=false;else if(!quitados[j.p.id])c.checked=true});cuenta()}
+    function cuenta(){var e=elegidos().filter(function(j){return j.precio>0}),sf=e.filter(function(j){return !j.foto}).length,sp=J.filter(function(j){return !(precioDe(j)>0)}).length,
+        sm=tipo==='manual'?J.filter(function(j){var c=q('data-cat',j.p.id);return c.checked&&!(precioDe(j)>0)}).length:0;
       g('#cCuenta').textContent=e.length+' de '+J.length+' juguetes · '+(e.length?Math.ceil(e.length/6)+1:0)+' páginas';
-      g('#cAviso').textContent=[sf?sf+' sin foto (aparecen con «Foto próximamente»; agrégala en Editar para que se vean mejor).':'',sp?sp+' sin precio: captura su precio objetivo para incluirlos.':'',(function(){var n=e.filter(function(j){return !j.desc}).length;return n?n+' sin descripción (captura su descripción comercial o características para que se vea).':''})()].filter(Boolean).join(' ');
+      g('#cAviso').textContent=[sf?sf+' sin foto (aparecen con «Foto próximamente»; agrégala en Editar para que se vean mejor).':'',tipo==='manual'?(sm?sm+(sm>1?' marcados':' marcado')+' sin precio: escríbelo en su casilla o no se incluye'+(sm>1?'n.':'.'):''):sp?sp+(tipo==='interm'?' sin precio intermediario: captura su precio mínimo para incluirlos.':' sin precio: captura su precio objetivo para incluirlos.'):'',(function(){var n=e.filter(function(j){return !j.desc}).length;return n?n+' sin descripción (captura su descripción comercial o características para que se vea).':''})()].filter(Boolean).join(' ');
       g('#cGen').disabled=!e.length;pdf=null;g('#cShare').hidden=true}
-    el.querySelectorAll('[data-cat]').forEach(function(c){c.addEventListener('change',cuenta)});
-    g('#cTodos').addEventListener('click',function(){el.querySelectorAll('[data-cat]:not([disabled])').forEach(function(c){c.checked=true});cuenta()});
-    g('#cNinguno').addEventListener('click',function(){el.querySelectorAll('[data-cat]').forEach(function(c){c.checked=false});cuenta()});
+    el.querySelectorAll('[data-cat]').forEach(function(c){c.addEventListener('change',function(){if(c.checked)delete quitados[c.dataset.cat];else quitados[c.dataset.cat]=1;cuenta()})});
+    el.querySelectorAll('[data-tipo]').forEach(function(b){b.addEventListener('click',function(){tipo=b.dataset.tipo;aplicarTipo()})});
+    el.querySelectorAll('[data-man]').forEach(function(m){m.addEventListener('input',function(){var v=Math.round(+m.value||0);if(v>0)manual[m.dataset.man]=v;else delete manual[m.dataset.man];var c=q('data-cat',m.dataset.man);if(v>0&&!c.checked){c.checked=true;delete quitados[m.dataset.man]}cuenta()})});
+    g('#cTodos').addEventListener('click',function(){el.querySelectorAll('[data-cat]:not([disabled])').forEach(function(c){c.checked=true;delete quitados[c.dataset.cat]});cuenta()});
+    g('#cNinguno').addEventListener('click',function(){el.querySelectorAll('[data-cat]').forEach(function(c){c.checked=false;quitados[c.dataset.cat]=1});cuenta()});
     ['#cTit','#cSub'].forEach(function(s){g(s).addEventListener('input',function(){pdf=null;g('#cShare').hidden=true})});
-    cuenta();
+    aplicarTipo();
     function nombre(){return archivoDe(g('#cTit').value)}
-    g('#cGen').addEventListener('click',function(){var e=elegidos(),b=this;if(!e.length)return;b.disabled=true;g('#cEstado').textContent='Preparando…';
-      guardar({titulo:g('#cTit').value.trim(),quitados:J.filter(function(j){return e.indexOf(j)<0}).map(function(j){return j.p.id})});
+    g('#cGen').addEventListener('click',function(){var e=elegidos().filter(function(j){return j.precio>0}),b=this;if(!e.length){g('#cEstado').textContent='Ningún juguete marcado tiene precio.';return}b.disabled=true;g('#cEstado').textContent='Preparando…';
+      guardar({titulo:g('#cTit').value.trim(),tipo:tipo,manual:manual,quitados:Object.keys(quitados)});
       var o={titulo:g('#cTit').value.trim()||'Catálogo de juguetes',subtitulo:g('#cSub').value.trim()};
       ((document.fonts&&document.fonts.ready)||Promise.resolve()).then(function(){return generar(o,e,function(i,t){g('#cEstado').textContent='Página '+i+' de '+t+'…'})})
         .then(function(pags){pdf=armarPdf(pags);var a=document.createElement('a'),u=URL.createObjectURL(pdf);a.href=u;a.download=nombre();document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);

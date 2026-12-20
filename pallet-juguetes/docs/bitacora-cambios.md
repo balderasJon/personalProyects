@@ -2,6 +2,19 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-20 · Catálogo: elegir el precio a mostrar
+
+**Agregado**: en la ventana del catálogo, selector **Precio del catálogo** con tres opciones:
+- **Al público**: tu precio objetivo o, si no tiene, el sugerido (lo que se usaba hasta ahora; sigue siendo la opción inicial).
+- **Intermediario**: precio mínimo + 50 %, redondeado al peso hacia arriba (mismo cálculo que en «Preparar publicación»). Los juguetes sin precio mínimo quedan desactivados y la ventana avisa cuántos son.
+- **Manual**: cada juguete muestra una casilla para escribir su precio (se llena con el precio al público). Ese precio solo se usa en el PDF; **no modifica** el precio objetivo, mínimo ni ningún otro dato del juguete. Los marcados sin precio no se incluyen y se avisa.
+
+La opción elegida y los precios manuales se recuerdan en este navegador para el siguiente catálogo.
+
+**Impacto en datos**: ninguno en la BD. Preferencias en `localStorage` (`pallet-catalogo-prefs`: `tipo`, `manual`).
+
+**Archivos**: `wwwroot/js/catalogo.js`, `wwwroot/css/tema.css`.
+
 ## 2026-12-12 · Catálogo: descripción breve y sin avisos de disponibilidad
 
 **Cambiado**
