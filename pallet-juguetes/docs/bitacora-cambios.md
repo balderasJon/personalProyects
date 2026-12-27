@@ -2,6 +2,23 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: editor de anuncios con vista previa sin render (Fase 6)
+
+**Agregado** (el video carrusel actual no cambia; queda en su propia pestaña):
+- Pestaña «Anuncio publicitario»: elegir juguetes, perfil y formato, generar 3 propuestas, elegir una y editarla.
+- Edición por escena (textos, duración, foto, animación, entrada, salida, cámara, transición, efectos, sonidos), música y llamado a la acción.
+- Vista previa en el navegador con el reproductor de Remotion: las mismas escenas del video final, sin renderizar.
+- Validación en el servidor con cada cambio. Los errores se marcan en la escena.
+- Regenerar una escena, con indicación opcional.
+- El borrador se guarda en el navegador.
+- Endpoints `POST /api/videos/anuncios/vista`, `GET /api/videos/editor/{estado,archivo/*,public/*}`, `GET /api/videos/musica`.
+
+**Corregido**: subir música o logo dos veces en el mismo segundo borraba el archivo recién subido.
+
+**Dependencias**: `@remotion/player` y `esbuild` se declaran en `video-promos`. Ya estaban instaladas como dependencias internas de Remotion: no se descarga nada nuevo. `npm install` ahora también construye el reproductor.
+
+**Impacto en datos**: ninguno. **Documentación**: `docs/07-videos-arquitectura.md` (sección Fase 6).
+
 ## 2026-12-27 · Videos: identidad visual configurable (Fase 5)
 
 **Agregado** (el video carrusel actual no cambia):

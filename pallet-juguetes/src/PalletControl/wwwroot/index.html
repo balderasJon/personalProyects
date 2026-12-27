@@ -167,8 +167,13 @@
 
 <!-- VIDEOS PROMOCIONALES (js/videos.js) -->
 <section class="view" data-view="videos" hidden>
-  <div class="head"><div><p class="eyebrow">Marketing</p><h2>Videos promocionales</h2><p class="small muted">Carrusel animado con foto, nombre y precio de cada juguete, tomados de la base de datos al momento de generar.</p></div></div>
+  <div class="head"><div><p class="eyebrow">Marketing</p><h2>Videos promocionales</h2><p class="small muted">Carrusel animado o anuncio publicitario por escenas. Foto, nombre y precio de cada juguete se toman de la base de datos al momento de generar.</p></div></div>
+  <nav class="subnav" aria-label="Videos promocionales">
+    <button class="subtab" type="button" data-vsub="carrusel"><i class="bi bi-collection-play" aria-hidden="true"></i>Video carrusel</button>
+    <button class="subtab" type="button" data-vsub="anuncio"><i class="bi bi-stars" aria-hidden="true"></i>Anuncio publicitario</button>
+  </nav>
   <div id="vidBody"></div>
+  <div id="vidAnuncio" hidden></div>
 </section>
 
 <!-- AJUSTES -->
@@ -220,6 +225,7 @@
 <script src="js/catalogo.js"></script>
 <script src="js/analisis.js"></script>
 <script src="js/videos.js"></script>
+<script src="js/videos-anuncio.js"></script>
 <script src="js/layout.js"></script>
 </body>
 </html>

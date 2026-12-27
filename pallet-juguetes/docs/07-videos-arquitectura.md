@@ -141,7 +141,7 @@ Resultado: `errores` (impiden usarlo), `avisos` (se corrigió algo menor) y el s
 
 ## 8. Dependencias
 
-No se instaló nada en esta fase.
+No se instaló nada en esta fase. (Fase 6: `@remotion/player` y `esbuild` se declararon como se previó aquí; ver la sección Fase 6.)
 
 | Dependencia | Fase | Justificación | Costo |
 |---|---|---|---|
@@ -466,3 +466,117 @@ Sin fuentes adicionales, la opción de tipografía no tendría a qué cambiar: s
 
   Se revisaron cuadro por cuadro: fuentes cargadas, textos dentro del encuadre, contraste del tema claro y cierres.
 - **Pantalla** (Playwright, escritorio y celular): paleta, validación en vivo (afirmación y contraste), guardado y recarga, sin errores de JavaScript.
+
+---
+
+# Fase 6 · Editor y vista previa sin render
+
+## Qué hace
+
+Nueva pestaña **Videos promocionales › Anuncio publicitario**. La pestaña **Video carrusel** queda igual que antes.
+
+1. **Qué anunciar**: de 1 a 5 juguetes aptos (con foto, precio y piezas), perfil creativo, duración aproximada y formato.
+2. **Elegir propuesta**: el motor creativo (Fase 4) genera 3. Cada una muestra el gancho, las escenas, la duración y la música.
+3. **Editar y revisar**, con la vista previa al lado:
+   - Por escena: texto principal y secundario, duración, foto (de las fotos reales del juguete), animación del texto, entrada, salida, cámara, transición, efectos (hasta 2) y sonidos (hasta 2).
+   - Del anuncio: música (pista incluida, música propia o ninguna), volumen y llamado a la acción (canal y textos).
+   - «Ver esta escena» lleva el reproductor a esa escena.
+   - «Regenerar escena» rehace solo esa escena. Admite una indicación opcional («más divertido»).
+
+Todas las opciones salen del catálogo cerrado (`/api/videos/storyboard/catalogo`): no se puede elegir algo que Remotion no sepa dibujar.
+
+## Cómo funciona la vista previa (sin render)
+
+```
+editor (videos-anuncio.js) ──cambio──► POST /api/videos/anuncios/vista  (350 ms después de la última tecla)
+                                         ├─ ValidadorStoryboard con datos reales de la BD (Fase 2)
+                                         └─ ArmadorAnuncio: precio, precio de comparación, fotos, identidad, audio
+                           ◄── { valido, errores, avisos, props }
+valido → PCReproductor.actualizar(props)   (@remotion/player con la composición «Anuncio»)
+inválido → errores marcados en la escena; el reproductor conserva la última versión válida
+```
+
+- **Mismo dibujo que el MP4.** El reproductor importa `AnuncioVideo` de `video-promos/src/anuncio`, el mismo componente que se renderiza.
+- **Precio y fotos.** Salen siempre de la BD en el servidor, nunca del navegador ni del storyboard. El precio de comparación usa la misma regla que el video carrusel (`ArmadorAnuncio.PrecioComparacion`, que ahora usa también `/generar`).
+- **Lo que no se puede editar** (ids de producto, escenas obligatorias, orden): el validador lo rechaza aunque se envíe a mano.
+- **Borrador.** Se guarda en el navegador (`localStorage`): juguetes, perfil, duración, formato y storyboard. Sobrevive a recargar la página. No toca la BD.
+- **Al salir** de la pestaña o de Videos, el reproductor se desmonta y deja de sonar.
+
+## Paquete del reproductor
+
+| Archivo | Función |
+|---|---|
+| `video-promos/reproductor/reproductor.tsx` | Expone `window.PCReproductor.montar(el, props, {staticBase})`, que devuelve `actualizar`, `irA`, `segundoActual`, `duracionSeg` y `destruir` |
+| `video-promos/reproductor/react-dom-client.d.ts` | Tipo mínimo de `react-dom/client`, para no agregar `@types/react-dom` |
+| `video-promos/scripts/construir-reproductor.mjs` | Empaqueta con esbuild en `dist/reproductor/` (JS 755 KB minificado, CSS 10 KB, fuentes woff/woff2) |
+
+- **Construcción.** Se hace en `npm install` (postinstall, después del audio) o con `npm run reproductor`. `dist/` no se versiona.
+- **Sin el paquete construido**, la pestaña lo indica («ejecuta npm install en video-promos») y lo demás sigue funcionando.
+- **Rutas de audio.** `staticFile()` de Remotion se resuelve con `window.remotion_staticBase = /api/videos/editor/public`, así la música y los efectos incluidos llegan desde `video-promos/public`.
+
+## Endpoints (requieren sesión, como el resto de `/api/videos`)
+
+| Método y ruta | Uso |
+|---|---|
+| `POST /api/videos/anuncios/vista` | `{productos, storyboard, formato}` → `{valido, errores, avisos, storyboard, props}`. Solo lectura |
+| `GET /api/videos/editor/estado` | `{listo, version, mensaje}`: si el reproductor está construido |
+| `GET /api/videos/editor/archivo/{ruta}` | Archivos de `video-promos/dist/reproductor` |
+| `GET /api/videos/editor/public/{ruta}` | Archivos de `video-promos/public` (audio) |
+| `GET /api/videos/musica` | Música propia cargada, para la vista previa (admite rangos) |
+
+**Seguridad de los archivos.** `AnuncioApi.Archivo` solo entrega archivos que existen dentro de la carpeta base. Rechaza `..`, rutas absolutas y rutas codificadas (`%2e%2e`, `%2F`). Probado en `AnuncioApiTests`.
+
+## Corrección incluida
+
+Al subir música o logo dos veces en el mismo segundo, el archivo nuevo tenía el mismo nombre que el anterior y se borraba a sí mismo. Ahora no se borra si el nombre coincide (`VideosApi.Subir`). Lo cubre la prueba `Musica_PropiaSeSirveParaLaVistaPreviaYSobreviveASubidasSeguidas`.
+
+## Dependencias declaradas
+
+Ninguna se descarga de nuevo: ya estaban instaladas como dependencias internas de Remotion. Ahora se declaran porque el código las usa directamente.
+
+| Paquete | Versión | Antes llegaba por | Uso |
+|---|---|---|---|
+| `@remotion/player` | 4.0.549 | `@remotion/cli`, `@remotion/studio` | Reproductor en el navegador |
+| `esbuild` | 0.28.1 | `@remotion/bundler` | Empaquetar el reproductor |
+
+`package-lock.json`: solo cambian las 2 líneas de dependencias raíz. `npm ci --dry-run` sin cambios de árbol. En la aplicación web (C#) no se agregó nada.
+
+## Archivos
+
+- **Nuevos:**
+  - `Endpoints/AnuncioApi.cs`;
+  - `Servicios/Videos/Anuncio/ArmadorAnuncio.cs` (props del Anuncio, reutilizable en la Fase 7 con URLs temporales);
+  - `wwwroot/js/videos-anuncio.js`;
+  - `video-promos/reproductor/*`, `video-promos/scripts/construir-reproductor.mjs`;
+  - `tests/.../Integracion/AnuncioApiTests.cs`.
+- **Modificados:**
+  - `VideosApi.cs` (registro de `MapAnuncio`, regla de precio compartida, corrección de `Subir`);
+  - `ContextoStoryboard.cs` (sobrecarga con productos ya consultados);
+  - `index.html` (pestañas y script);
+  - `videos.js` (pestañas; entrega productos y configuración al editor);
+  - `app.js` (detiene el reproductor al salir de Videos);
+  - `videos.css`;
+  - `video-promos/{package.json, package-lock.json, tsconfig.json, .gitignore, README.md}`.
+
+## Pruebas de la Fase 6
+
+- **`dotnet test`: 163/163.** Nuevas:
+  - vista con datos reales (precio, comparación de tiendas, fotos, zonas del formato, identidad);
+  - texto inválido → error en la escena y sin props;
+  - formato o storyboard faltante → 400;
+  - juguete eliminado → ya no es apto;
+  - archivos del reproductor y del audio, con intentos de salir de la carpeta → 404;
+  - música propia servida y sobreviviendo a dos subidas seguidas;
+  - estado del editor sin construir.
+- **`npx tsc --noEmit`** (incluye `reproductor/`) y construcción con esbuild: correctos.
+- **Navegador (Playwright) con la app real y el paquete construido**, sin errores de JavaScript ni respuestas fallidas:
+  - elegir 2 juguetes y generar 3 propuestas;
+  - editar el texto de una escena: el reproductor cambia sin render;
+  - escribir «Envío gratis hoy»: error en la escena 2; al corregirlo, desaparece;
+  - cambiar animación y música;
+  - regenerar el gancho;
+  - recargar: el borrador se conserva;
+  - salir de la pestaña: el reproductor se desmonta;
+  - vista móvil (390 px);
+  - música propia y efectos servidos con rangos (206).
+

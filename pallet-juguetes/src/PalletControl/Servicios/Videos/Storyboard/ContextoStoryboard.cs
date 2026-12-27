@@ -7,10 +7,15 @@ namespace PalletControl.Servicios.Videos.Storyboard;
 public static class ContextoStoryboard
 {
     public static async Task<(ContextoValidacion Contexto, List<string> NoAptos)> CrearAsync(
-        CatalogoVideo catalogo, ConfiguracionVideo cfg, IEnumerable<string> productoIds, CancellationToken ct = default)
+        CatalogoVideo catalogo, ConfiguracionVideo cfg, IEnumerable<string> productoIds, CancellationToken ct = default) =>
+        await CrearAsync(await catalogo.ConsultarAsync(cfg, ct), cfg, productoIds);
+
+    /// <summary>Igual, con los productos ya consultados (evita consultar la BD dos veces en la misma solicitud).</summary>
+    public static Task<(ContextoValidacion Contexto, List<string> NoAptos)> CrearAsync(
+        IEnumerable<ProductoVideo> consultados, ConfiguracionVideo cfg, IEnumerable<string> productoIds)
     {
         var ids = productoIds.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
-        var todos = (await catalogo.ConsultarAsync(cfg, ct)).ToDictionary(p => p.Id);
+        var todos = consultados.ToDictionary(p => p.Id);
         var productos = new Dictionary<string, ProductoContexto>();
         var noAptos = new List<string>();
         foreach (var id in ids)
@@ -21,7 +26,7 @@ public static class ContextoStoryboard
             productos[id] = new ProductoContexto(p.Id, p.Nombre, p.Descripcion, p.Categoria, p.PrecioAnunciado,
                 p.TienePromocion || (cfg.MostrarPrecioTiendas && p.PrecioTiendas is not null), fotos, p.FotoPrincipal.Id, p.Marca);
         }
-        return (new ContextoValidacion(productos, Canales(cfg)), noAptos);
+        return Task.FromResult((new ContextoValidacion(productos, Canales(cfg)), noAptos));
     }
 
     public static HashSet<string> Canales(ConfiguracionVideo cfg)

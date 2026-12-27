@@ -222,7 +222,7 @@ function renderAll(){
   else if(TAB==='ajustes')renderAjustes(s);
   else if(TAB==='analisis'&&window.PCA)window.PCA.render(s);
   else if(TAB==='videos'&&window.PCVID&&!videosPintado){videosPintado=true;window.PCVID.render()}
-  if(TAB!=='videos')videosPintado=false;
+  if(TAB!=='videos'){if(videosPintado&&window.PCVID&&window.PCVID.salir)window.PCVID.salir();videosPintado=false}
 }
 /* Videos: se consulta al entrar a la pestaña (no en cada refresco automático, para no reiniciar la selección). */
 var videosPintado=false;

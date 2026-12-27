@@ -15,8 +15,9 @@ npm install
 npx remotion browser ensure
 ```
 
-`npm install` también genera la música y los efectos incluidos (`public/audio`). `remotion browser ensure` descarga el
-Chrome Headless Shell que usa el renderizado (~130 MB).
+`npm install` también genera la música y los efectos incluidos (`public/audio`) y construye el reproductor del editor de
+anuncios (`dist/reproductor`, ~1.3 MB). `remotion browser ensure` descarga el Chrome Headless Shell que usa el renderizado
+(~130 MB).
 
 3. Reinicia la aplicación. En **Videos promocionales** ya no debe aparecer el aviso «Falta preparar el generador».
 
@@ -43,6 +44,19 @@ Remotion (esta carpeta)
 ```
 
 Composiciones (mismo diseño, distinta zona segura): `InstagramStories`, `InstagramReels`, `TikTok`, `FacebookReels`, `WhatsAppStatus`.
+
+### Editor de anuncios (vista previa sin render)
+
+```
+Navegador (wwwroot/js/videos-anuncio.js)
+   │  POST /api/videos/anuncios/vista  → valida el storyboard editado y devuelve las props (precio y fotos de la BD)
+   │  GET  /api/videos/editor/archivo/reproductor.js|.css  (este paquete, dist/reproductor)
+   │  GET  /api/videos/editor/public/audio/*.wav          (música y efectos incluidos)
+   └─ window.PCReproductor.montar(el, props) → @remotion/player con la composición «Anuncio» (src/anuncio)
+```
+
+El reproductor (`reproductor/reproductor.tsx`) usa exactamente los mismos componentes que el render: lo que se ve en el
+editor es lo que saldrá en el MP4. Cada edición solo cambia las props, no se renderiza nada.
 
 ## De dónde sale cada dato
 
@@ -72,6 +86,7 @@ No hay campo de «destacado» en la BD y el esquema no se modifica: los destacad
 ```powershell
 npm run studio      # Remotion Studio (sin juguetes: los datos reales solo llegan desde la app)
 npm run typecheck
+npm run reproductor # reconstruye dist/reproductor después de cambiar src/anuncio o reproductor/
 node scripts/render.mjs --entrada trabajo.json --salida prueba.mp4 [--escala 0.5]
 ```
 

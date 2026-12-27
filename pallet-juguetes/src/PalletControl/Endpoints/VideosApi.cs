@@ -29,6 +29,7 @@ public static class VideosApi
         api.MapStoryboard(); // contrato del storyboard de anuncios (catálogo, esquema y validación)
         api.MapCreativo();   // motor creativo: propuestas y regeneración de escenas
         api.MapIdentidad();  // identidad visual de los anuncios (colores, tipografía, cierre, llamado)
+        api.MapAnuncio();    // editor de anuncios: vista previa sin render y archivos del reproductor
 
         // Estado del generador: requisitos, formatos, modalidades y configuración.
         api.MapGet("/estado", async (AlmacenVideos alm, RenderizadorVideos r) => Results.Ok(new
@@ -141,8 +142,7 @@ public static class VideosApi
             {
                 var ruta = fotos.Ruta(p.FotoPrincipal!.Archivo);
                 if (ruta is null) continue; // se borró entre la consulta y ahora
-                var (anterior, tipo) = p.TienePromocion ? (p.PrecioAnterior, "anterior")
-                    : cfg.MostrarPrecioTiendas && p.PrecioTiendas is not null ? (p.PrecioTiendas, "tiendas") : ((decimal?)null, (string?)null);
+                var (anterior, tipo) = Servicios.Videos.Anuncio.ArmadorAnuncio.PrecioComparacion(p, cfg);
                 productos.Add(new ProductoProps(p.Id, p.Nombre, p.Categoria, p.PrecioAnunciado, anterior, tipo,
                     RenderizadorVideos.UrlMedio(medios, "imagenes", p.FotoPrincipal.Archivo, ruta)));
             }
@@ -261,7 +261,8 @@ public static class VideosApi
         await File.WriteAllBytesAsync(Path.Combine(carpeta, nombre), datos, ct);
         string? anterior = null;
         await alm.ModificarConfiguracionAsync(c => { anterior = prefijo == "logo" ? c.Logo : c.MusicaArchivo; asignar(c, nombre); });
-        if (AlmacenVideos.Archivo(carpeta, anterior) is { } viejo) File.Delete(viejo);
+        // Dos subidas en el mismo segundo generan el mismo nombre: el «anterior» es el archivo nuevo y no se borra.
+        if (anterior != nombre && AlmacenVideos.Archivo(carpeta, anterior) is { } viejo) File.Delete(viejo);
         return Results.Ok(new { archivo = nombre });
     }
 }

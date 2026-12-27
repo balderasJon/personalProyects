@@ -31,6 +31,7 @@ function render(){
     st.estado=r[0];st.productos=r[1].productos;st.categorias=r[1].categorias;st.historial=r[2];
     var ids={};st.productos.forEach(function(p){ids[p.id]=1});st.sel=st.sel.filter(function(id){return ids[id]});
     pintar();revisar();
+    if(window.PCVIDANUNCIO)window.PCVIDANUNCIO.montar({productos:st.productos,estado:st.estado});
   },function(e){if(n===st.pide){b.innerHTML='<div class="card"><p>No se pudo consultar el generador.</p><p class="small muted">'+esc(e.mensaje||'')+'</p></div>'}});
 }
 
@@ -318,5 +319,14 @@ function enlazar(){
   if($('#cMusX'))$('#cMusX').addEventListener('click',function(){PC.api('DELETE','videos/musica').then(render,err)});
 }
 
-window.PCVID={render:render};
+/* ---------------- pestañas: carrusel / anuncio publicitario ---------------- */
+var pestana='carrusel';try{pestana=localStorage.getItem('pallet-videos-pestana')||'carrusel'}catch(e){}
+function mostrarPestana(p){pestana=p;try{localStorage.setItem('pallet-videos-pestana',p)}catch(e){}
+  document.querySelectorAll('[data-vsub]').forEach(function(b){if(b.dataset.vsub===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  var c=document.getElementById('vidBody'),a=document.getElementById('vidAnuncio');if(c)c.hidden=p!=='carrusel';if(a)a.hidden=p!=='anuncio';
+  if(window.PCVIDANUNCIO){if(p==='anuncio')window.PCVIDANUNCIO.reanudar();else window.PCVIDANUNCIO.detener()}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-vsub]');if(b)mostrarPestana(b.dataset.vsub)});
+mostrarPestana(pestana);
+
+window.PCVID={render:render,salir:function(){if(window.PCVIDANUNCIO)window.PCVIDANUNCIO.detener()}};
 })();
