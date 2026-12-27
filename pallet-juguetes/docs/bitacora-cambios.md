@@ -44,6 +44,20 @@ El PDF se genera en el navegador, sin librerías nuevas ni internet (cada págin
 
 **Archivos**: `wwwroot/js/catalogo.js` (nuevo), `wwwroot/index.html` (botón y script), `wwwroot/js/app.js` (acción «catalogo»), `wwwroot/css/tema.css` (ventana).
 
+## 2026-12-11 · Generador de videos promocionales (Remotion)
+
+**Agregado**: sección **Videos promocionales**. Genera un carrusel vertical MP4 (H.264, 30 FPS, 1080 × 1920) con intro «¡DESCUBRE NUESTRAS PROMOCIONES!», una escena de ~3 s por juguete (foto original, nombre y precio en MXN con etiqueta animada) y cierre con datos de contacto.
+- Modalidades: general, por categoría, seleccionados (en el orden elegido), ofertas (solo con precio de comparación en la BD) y novedades (fecha de ingreso).
+- Formatos: Instagram Stories / Reels, TikTok, Facebook Reels y WhatsApp Status, cada uno con su zona segura.
+- Filtros: categoría, destacados (★), excluir agotados, orden y máximo de juguetes. Vista previa (4 juguetes a media resolución) e historial con descarga.
+- Configuración: nombre comercial, logotipo, teléfono, WhatsApp y redes; textos de intro y cierre; música y efectos (incluidos, generados por código propio) o pista propia con licencia.
+
+**Reglas**: solo lectura de productos y precios. No entran juguetes sin foto válida, sin precio de venta (`PrecioObjetivo`), retirados o sin piezas vendibles (`Ventas.DisponibleVentaAsync`). «En tiendas» = `PrecioMexico` cuando es mayor; el precio promocional sale de `precios_producto` vigente solo si se elige la plataforma. No se calculan % de descuento.
+
+**Impacto en datos**: ninguno en la BD (sin cambios de esquema). Archivos nuevos en `datos/videos` (configuración, destacados, historial, MP4 y bitácoras de render).
+
+**Archivos**: `Servicios/Videos/*`, `Endpoints/VideosApi.cs`, `Program.cs` (registro), `wwwroot/js/videos.js`, `wwwroot/css/videos.css`, `wwwroot/index.html`, `wwwroot/js/app.js` (pestaña), `appsettings.json` (`Videos`), carpeta `video-promos/` (proyecto Remotion), `tests/.../VideosTests.cs`. Requiere Node.js; ver `video-promos/README.md`.
+
 ## 2026-12-01 · Apartar un juguete con su precio de venta
 
 **Agregado**: botón **Apartar** en las tarjetas y la tabla del inventario y en la ficha del juguete. Abre una ventana corta:

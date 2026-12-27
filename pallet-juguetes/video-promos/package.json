@@ -1,0 +1,31 @@
+{
+  "name": "video-promos",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Composiciones de Remotion para los videos promocionales de Control Pallet de Juguetes. Los datos llegan del backend (nunca de la BD directamente).",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "node scripts/generar-audio.mjs",
+    "render": "node scripts/render.mjs",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/generar-audio.mjs"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "5.3.1",
+    "@fontsource/luckiest-guy": "5.3.1",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/shapes": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

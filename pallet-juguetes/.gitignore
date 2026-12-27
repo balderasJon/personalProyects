@@ -8,3 +8,5 @@ datos/
 .vs/
 .vscode/
 *.user
+node_modules/
+video-promos/out/

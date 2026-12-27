@@ -89,6 +89,12 @@ builder.Services.AddScoped<PalletControl.Servicios.Integraciones.ServicioIntegra
 var imgDir = Path.Combine(dbDir, "imagenes");
 Directory.CreateDirectory(imgDir);
 builder.Services.AddSingleton(new AlmacenImagenes(imgDir));
+// Generador de videos promocionales (Remotion): consulta de productos, fotos, historial y cola de render.
+builder.Services.AddSingleton(new PalletControl.Servicios.Videos.AlmacenVideos(Path.Combine(dbDir, "videos")));
+builder.Services.AddSingleton<PalletControl.Servicios.Videos.FotosVideo>();
+builder.Services.AddScoped<PalletControl.Servicios.Videos.CatalogoVideo>();
+builder.Services.AddSingleton<PalletControl.Servicios.Videos.RenderizadorVideos>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PalletControl.Servicios.Videos.RenderizadorVideos>());
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.MultipartBodyLengthLimit = 30 * 1024 * 1024);
 
 var app = builder.Build();
@@ -164,6 +170,7 @@ app.MapComercial();
 app.MapIntegraciones();
 app.MapSugerenciaPrecio();
 app.MapBorrado();
+app.MapVideos();
 
 app.Lifetime.ApplicationStarted.Register(() =>
 {

@@ -150,6 +150,14 @@ Solo se llenan los campos vacíos o los que llenó una sugerencia y no has edita
 
 ---
 
+### Videos promocionales
+
+Sección **Videos promocionales**: genera un MP4 vertical (1080 × 1920, H.264, 30 FPS) tipo carrusel con la foto, el nombre y el precio de cada juguete, leídos de la base de datos al momento de generar. Modalidades: general, por categoría, seleccionados, ofertas y novedades; formatos para Instagram Stories/Reels, TikTok, Facebook Reels y WhatsApp Status. Vista previa, historial y descarga. No modifica precios ni productos.
+
+Requiere **Node.js** y una instalación única en `video-promos/` (`npm install` y `npx remotion browser ensure`). Detalles, origen de cada dato y licencias de música y fuentes en [`video-promos/README.md`](video-promos/README.md).
+
+---
+
 ### Interfaz
 
 Diseño con **Bootstrap 5.3.3** y **Bootstrap Icons 1.11.3** (incluidos en `wwwroot/vendor`, sin internet). Barra lateral con las secciones (contraíble con «Contraer»; en celular se abre con ☰), barra superior con migas de pan, y modo oscuro automático según el sistema. Los estilos propios están en `wwwroot/css/app.css` (módulos) y `wwwroot/css/tema.css` (sistema de diseño y layout).
@@ -291,8 +299,11 @@ pallet-juguetes/
 │   ├── Dominio/Integracion/Planificador.cs Propuestas de sincronización (puro)
 │   ├── Servicios/Integraciones/           Conectores (Mercado Libre, Meta), credenciales cifradas, lectura y aplicación confirmada
 │   ├── Endpoints/IntegracionesApi.cs Cuentas conectadas, lecturas y propuestas
+│   ├── Servicios/Videos/                  Videos: consulta de productos, fotos, selección, historial y cola de render
+│   ├── Endpoints/VideosApi.cs  Generador de videos promocionales (/api/videos)
 │   ├── Endpoints/Dtos.cs       Contratos de entrada
 │   └── wwwroot/                Interfaz (index.html, css/app.css, js/app.js, js/analisis.js, js/precios.js, js/ventas.js, js/comercial.js, js/integraciones.js)
+├── video-promos/               Proyecto Remotion (React + TypeScript) de los videos promocionales
 ├── tests/PalletControl.Tests/  Pruebas unitarias (Unitarias/) y de integración (Integracion/)
 ├── docs/                       Documentación del módulo de costos y rentabilidad
 ├── PalletControl.sln

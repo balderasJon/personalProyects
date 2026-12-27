@@ -199,7 +199,7 @@ function stats(){
 
 /* ================= navegación ================= */
 var TAB='resumen';
-var VALID=['resumen','inventario','ventas','gastos','semana','ajustes','analisis'];
+var VALID=['resumen','inventario','ventas','gastos','semana','ajustes','analisis','videos'];
 function go(t){
   if(VALID.indexOf(t)<0)t='resumen';TAB=t;
   document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false')});
@@ -221,7 +221,11 @@ function renderAll(){
   else if(TAB==='semana')renderSemana(s);
   else if(TAB==='ajustes')renderAjustes(s);
   else if(TAB==='analisis'&&window.PCA)window.PCA.render(s);
+  else if(TAB==='videos'&&window.PCVID&&!videosPintado){videosPintado=true;window.PCVID.render()}
+  if(TAB!=='videos')videosPintado=false;
 }
+/* Videos: se consulta al entrar a la pestaña (no en cada refresco automático, para no reiniciar la selección). */
+var videosPintado=false;
 /* Ícono de cada indicador según su etiqueta (solo presentación). */
 var KPI_IC=[[/p[eé]rdida|dañad|sin movimiento|sin datos|margen bajo/i,'exclamation-triangle','t-sun'],[/utilidad|ganancia|margen|roi|rentable/i,'graph-up-arrow','t-good'],
   [/recuperad|cobrad|efectivo|ingreso|dinero|por cobrar|pendiente de recuperar/i,'cash-coin','t-good'],[/invers|compra|capital/i,'wallet2',''],

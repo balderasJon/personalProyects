@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons-1.11.3.min.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/videos.css">
 </head>
 <body>
 <div class="app-shell" id="appShell">
@@ -30,6 +31,7 @@
     <button class="tab" role="tab" data-tab="semana" title="Semana"><i class="bi bi-calendar-week" aria-hidden="true"></i><span class="tl">Semana</span></button>
     <span class="sb-sec">Gestión</span>
     <button class="tab" role="tab" data-tab="analisis" title="Análisis comercial"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span class="tl">Análisis comercial</span></button>
+    <button class="tab" role="tab" data-tab="videos" title="Videos promocionales"><i class="bi bi-camera-reels" aria-hidden="true"></i><span class="tl">Videos promocionales</span></button>
     <button class="tab" role="tab" data-tab="ajustes" title="Ajustes"><i class="bi bi-gear" aria-hidden="true"></i><span class="tl">Ajustes</span></button>
   </nav>
   <div class="sb-foot">
@@ -163,6 +165,12 @@
   <div id="anBody"></div>
 </section>
 
+<!-- VIDEOS PROMOCIONALES (js/videos.js) -->
+<section class="view" data-view="videos" hidden>
+  <div class="head"><div><p class="eyebrow">Marketing</p><h2>Videos promocionales</h2><p class="small muted">Carrusel animado con foto, nombre y precio de cada juguete, tomados de la base de datos al momento de generar.</p></div></div>
+  <div id="vidBody"></div>
+</section>
+
 <!-- AJUSTES -->
 <section class="view" data-view="ajustes" hidden>
   <div class="head"><div><p class="eyebrow">Configuración</p><h2>Ajustes</h2></div></div>
@@ -211,6 +219,7 @@
 <script src="js/publicar.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/analisis.js"></script>
+<script src="js/videos.js"></script>
 <script src="js/layout.js"></script>
 </body>
 </html>
