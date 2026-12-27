@@ -147,7 +147,7 @@ No se instaló nada en esta fase.
 |---|---|---|---|
 | `@remotion/player` 4.0.549 | 6 | Vista previa en el navegador sin render. Se reproducen las mismas escenas de Remotion | **Ninguno nuevo**: ya se instala hoy como dependencia interna de `@remotion/cli` y `@remotion/studio`; solo se declara |
 | `esbuild` 0.28.1 | 6 | Empaquetar el editor (React) para la SPA, que no tiene paso de compilación. El paquete se construye en `npm install`, igual que hoy se genera el audio | **Ninguno nuevo**: ya viene con `@remotion/bundler` |
-| API de Claude | 4 | Propuestas creativas | Llamada HTTP desde C# con `HttpClient`, sin SDK. Requiere clave e internet; sin clave funciona el generador por reglas |
+| API de Claude | 4 | Propuestas creativas | **Cambió en la Fase 4**: se usa el SDK oficial (NuGet `Anthropic`) en lugar de `HttpClient`; ver la sección Fase 4. Requiere clave e internet; sin clave funciona el generador por reglas |
 | `@remotion/shapes` | — | Declarada y sin uso (Fase 1, P10) | Se propone quitarla en la Fase 3 |
 
 ## 9. Entregado en la Fase 2
@@ -226,3 +226,130 @@ Todas comparten `Marco.tsx`, que dibuja por capas: fondo del perfil → foto des
 | Pruebas .NET | Sin cambios en C#; siguen pasando todas |
 
 **Pendiente por fase:** conectar la composición con el backend (render de un storyboard desde la aplicación) en las Fases 7 y 8, la identidad visual configurable en la Fase 5 y el editor con vista previa en la Fase 6.
+
+---
+
+# Fase 4 · Motor creativo (Creative Intelligence Engine)
+
+## Flujo
+
+```
+Solicitud (juguetes, perfil, tipo, duración)
+   │
+   ├─ ContextoStoryboard: datos reales de la BD (nombre, marca, categoría, descripción, ids de fotos,
+   │  si hay precio de comparación) y canales configurados
+   │
+   ├─ ¿Claude configurado? ── sí ─► MotorCreativo pide 3 propuestas con salida estructurada
+   │                                 (JSON con la forma del esquema; ids reales como enum)
+   │                                     │
+   │                                     ├─ ValidadorStoryboard revisa cada propuesta
+   │                                     ├─ las inválidas se piden otra vez, una sola vez, con la lista de errores
+   │                                     └─ si Claude falla (sin conexión, límite, rechazo) se avisa y se sigue
+   │
+   └─ GeneradorPorReglas completa lo que falte hasta tener 3 propuestas válidas
+```
+
+El resultado siempre son storyboards **validados**. Cada propuesta indica su fuente: `claude` o `reglas`. La respuesta global dice `claude`, `mixta` o `reglas`.
+
+## Qué recibe Claude y qué no
+
+| Recibe | No recibe |
+|---|---|
+| Nombre, marca, categoría y descripción del juguete | Precios, costos, existencias |
+| Ids de las fotos (no las imágenes ni sus URLs) | URLs, tokens, datos de contacto |
+| Si existe un precio de comparación (sí/no) | Información de clientes o ventas |
+| Perfil, tipo de anuncio, duración, canales configurados (sí/no) | Correo, teléfono o nombre del negocio |
+
+El precio lo pone el renderizador desde la BD en la escena «precio». Claude no puede escribirlo: el validador rechaza números que no estén en los datos del producto y el signo `$`.
+
+## Controles contra contenido inventado o instrucciones arbitrarias
+
+1. **Salida estructurada**: la respuesta solo puede ser JSON con la forma del esquema del storyboard. Las animaciones, efectos, cámaras, transiciones, sonidos, perfiles, productos y fotos son `enum`: el modelo no puede nombrar algo fuera del catálogo.
+2. **Validador**: el mismo de la Fase 2 revisa textos, narrativa, tiempos y canales. Rechaza promociones, descuentos, envíos, existencias, garantías y números que no estén en los datos.
+3. **Instrucciones**: el mensaje de sistema prohíbe inventar características, promociones, descuentos, existencias o beneficios, y pide textos cortos y 3 ganchos con ángulos distintos.
+4. **Sin ejecución**: el JSON se deserializa a clases C#. No se evalúa código ni se arma HTML con él.
+
+El esquema que se envía al modelo es una variante del de la Fase 2 (`EsquemaStoryboard.ParaModelo`). Quita lo que la salida estructurada no admite (longitudes, rangos, patrones, límites de arreglos) y vuelve obligatorias todas las propiedades; las opcionales aceptan `null`. Esos límites los sigue revisando el validador.
+
+## Generador por reglas (sin Claude)
+
+- 3 propuestas por perfil, con ganchos neutros distintos («¿Buscas un regalo?», «¡Mira esto!», «Elige tu favorito»…), que no afirman nada del producto.
+- Textos tomados solo de los datos. La exhibición muestra el nombre y la marca. El detalle usa la primera frase de la descripción cuando es corta y no lleva símbolos; si no, la categoría; si no hay ninguna, se omite la escena.
+- Toma del perfil las animaciones, entradas, cámaras, transiciones, efectos y la música.
+- Ajusta la duración de exhibición, detalle y precio, dentro de sus límites, para acercarse a la duración pedida.
+- Canal del llamado: WhatsApp si está configurado, si no teléfono, si no mensaje directo.
+
+## Regenerar una escena
+
+`POST /api/videos/creativo/regenerar-escena` cambia **solo** la escena indicada; el resto del storyboard no cambia. Con Claude, el esquema fija el `id` y el `tipo` de la escena, y se puede agregar una indicación de estilo («más divertido»). Sin Claude, se genera una variante por reglas que cambia la animación, la entrada, la cámara, la transición y el efecto, y el texto cuando hay otra frase neutra disponible. En ambos casos la escena pasa por el validador.
+
+## Endpoints (requieren sesión, como el resto de `/api/videos`)
+
+| Método | Ruta | Entrada | Salida |
+|---|---|---|---|
+| GET | `/api/videos/creativo/estado` | — | `claude` (sí/no), `modelo`, `mensaje` |
+| POST | `/api/videos/creativo/propuestas` | `productos` (1–5 ids), `perfil`, `tipoAnuncio` (opcional), `duracionSeg` (6–60, por defecto 15) | `fuente`, `modelo`, `avisos`, `propuestas[]` con `fuente`, `storyboard` y `avisos` |
+| POST | `/api/videos/creativo/regenerar-escena` | `productos`, `storyboard`, `escenaId`, `indicacion` (opcional) | `fuente`, `storyboard`, `avisos` |
+
+## Configuración
+
+| Clave | Valor por defecto | Uso |
+|---|---|---|
+| `Videos:Claude:Habilitado` | `true` | `false` apaga Claude aunque haya credenciales |
+| `Videos:Claude:Modelo` | `claude-opus-5-6` | Modelo a usar |
+| `Videos:Claude:Esfuerzo` | `medium` | `low`, `medium`, `high` o `max`: profundidad de razonamiento y costo |
+| `Videos:Claude:ApiKey` | — | Solo en *user-secrets* del equipo; **nunca** en `appsettings.json` ni en el repositorio |
+
+Credenciales, en orden de preferencia:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Alternativa con *user-secrets* (queda en el perfil del usuario, fuera del repositorio):
+
+```bash
+dotnet user-secrets set "Videos:Claude:ApiKey" "<clave>" --project src/PalletControl
+```
+
+**Requisito del modelo predeterminado**: `claude-opus-5-6` requiere que la organización de Anthropic tenga **retención de datos de 30 días**. Si la organización trabaja con retención cero, configura `Videos:Claude:Modelo` = `claude-opus-5-5`.
+
+**Respaldo ante rechazos**: la solicitud activa el respaldo del servidor (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Si un filtro de seguridad rechaza la solicitud, Anthropic la reintenta con el modelo recomendado. Si aun así no hay respuesta, se usa el generador por reglas.
+
+## Manejo de errores
+
+| Situación | Resultado |
+|---|---|
+| Sin credenciales o `Habilitado=false` | Reglas, con el aviso «Claude no está configurado» |
+| Clave inválida, sin conexión, límite de solicitudes, servicio caído | Reglas, con el aviso correspondiente. El SDK reintenta 2 veces los errores transitorios |
+| Rechazo, respuesta incompleta o fuera de formato | Reglas, con aviso |
+| Propuesta con errores de validación | Un reintento con la lista de errores; lo que siga inválido se completa con reglas |
+| Juguete sin foto, sin precio, retirado o agotado | 400 con el número de juguetes no aptos |
+
+## Dependencia agregada
+
+| Paquete | Versión | Justificación |
+|---|---|---|
+| `Anthropic` (NuGet) | 13.25.0 | SDK oficial de Anthropic para .NET. Ya trae los reintentos con espera, los errores tipados (límite, autenticación, servidor, red), la salida estructurada y la lectura de credenciales de `ant auth login`. Con `HttpClient` habría que reimplementar todo eso y mantenerlo al día con la API. Solo lo usa `ModeloClaude.cs`, detrás de la interfaz `IModeloCreativo` |
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `Servicios/Videos/Creativo/ModeloClaude.cs` | `IModeloCreativo` y su implementación con el SDK |
+| `Servicios/Videos/Creativo/MotorCreativo.cs` | Instrucciones, esquemas, validación, reintento y respaldo |
+| `Servicios/Videos/Creativo/GeneradorPorReglas.cs` | Propuestas y variantes de escena sin IA |
+| `Servicios/Videos/Creativo/SolicitudCreativa.cs` | Datos de la solicitud |
+| `Endpoints/CreativoApi.cs` | Endpoints `/api/videos/creativo/*` |
+| `Servicios/Videos/Storyboard/EsquemaStoryboard.cs` | + `ParaModelo` (esquema para la salida estructurada) |
+| `Program.cs`, `PalletControl.csproj` | Registro de servicios; `UserSecretsId` y carga de *user-secrets* también en Production (ahí se guarda la clave) |
+| `Servicios/Videos/Storyboard/ModeloStoryboard.cs`, `ContextoStoryboard.cs`, `ValidadorStoryboard.cs` | El contexto incluye la foto principal y la marca; la marca cuenta como dato real en la validación de textos |
+
+## Pruebas de la Fase 4
+
+Las pruebas **nunca** llaman a Claude: la fábrica de pruebas pone `Videos:Claude:Habilitado=false` y las unitarias usan un modelo simulado.
+
+- `MotorCreativoTests` (12 pruebas): 3 propuestas válidas de Claude; al modelo no se le envían precios; una propuesta inválida (envío gratis, `$999`, número inventado) provoca un reintento con los errores y se completa con reglas; un fallo de Claude cae a reglas con aviso; sin Claude no se llama al modelo; reglas con 4 perfiles × (individual, individual sin descripción, carrusel) × (con y sin WhatsApp), todas válidas y con ganchos distintos; regenerar con Claude cambia solo esa escena; regenerar sin Claude da una variante válida y distinta de cada escena; el esquema para el modelo no lleva palabras clave no admitidas; configuración de `ModeloClaude`.
+- `CreativoApiTests` (integración): propuestas individual y carrusel, regenerar escena y errores 400 y 404.
+- **Verificado con la app corriendo**: con una clave falsa en *user-secrets*, `estado` reporta Claude activo. La solicitud real llegó al servicio de Anthropic, que respondió «no autorizado»; el motor lo avisó y entregó 3 propuestas por reglas en 0.5 s. También se verificó que el SDK arma la solicitud esperada: modelo, `output_config` con esfuerzo y esquema, `fallbacks` y beta.
+- **No probado**: una generación exitosa con Claude, porque requiere una clave válida. Es la primera prueba a hacer en el equipo del negocio una vez configurada la clave.

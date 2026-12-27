@@ -2,6 +2,21 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: motor creativo con Claude (Fase 4)
+
+**Agregado** (el video actual no cambia):
+- Motor creativo: 3 propuestas de storyboard por solicitud, con ganchos distintos y respetando el perfil (explosivo, cinemático, divertido o premium).
+- Con Claude configurado, las propuestas se generan con salida estructurada sobre el catálogo cerrado. Sin Claude, o si falla, se generan por reglas.
+- Todas las propuestas pasan por el validador. A Claude no se le envían precios ni URLs.
+- Regenerar una sola escena, con o sin Claude.
+- Endpoints `GET /api/videos/creativo/estado`, `POST /api/videos/creativo/propuestas`, `POST /api/videos/creativo/regenerar-escena`.
+
+**Dependencia**: NuGet `Anthropic` 13.25.0 (SDK oficial; justificación en el doc 07).
+
+**Configuración**: `Videos:Claude:*`. La clave nunca va en el repositorio.
+
+**Impacto en datos**: ninguno. **Documentación**: `docs/07-videos-arquitectura.md` (sección Fase 4).
+
 ## 2026-12-27 · Videos: escenas, efectos y audio del anuncio (Fase 3)
 
 **Agregado** (el video actual no cambia):

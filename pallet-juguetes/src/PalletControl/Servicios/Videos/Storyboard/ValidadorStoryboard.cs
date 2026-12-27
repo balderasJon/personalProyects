@@ -179,7 +179,7 @@ public static class ValidadorStoryboard
         if (texto.Length > max) E(ruta, $"Máximo {max} caracteres ({texto.Length}).");
         if (Marcado.IsMatch(texto)) { E(ruta, "El texto no puede llevar símbolos de precio o porcentaje, enlaces, usuarios ni marcado."); return; }
 
-        var origen = Normalizar(string.Join(" ", fuentes.Select(p => p.Nombre + " " + p.Descripcion + " " + p.Categoria)));
+        var origen = Normalizar(string.Join(" ", fuentes.Select(p => p.Nombre + " " + p.Descripcion + " " + p.Categoria + " " + p.Marca)));
         var t = Normalizar(texto);
         var numerosOrigen = Numero.Matches(origen).Select(m => m.Value).ToHashSet();
         var inventados = Numero.Matches(t).Select(m => m.Value).Where(n => !numerosOrigen.Contains(n)).Distinct().ToList();

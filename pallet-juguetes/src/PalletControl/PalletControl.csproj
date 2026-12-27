@@ -5,12 +5,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PalletControl</RootNamespace>
+    <UserSecretsId>pallet-juguetes-palletcontrol</UserSecretsId>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Usa .NET 8 si está instalado; si no, la siguiente versión mayor disponible (p. ej. .NET 10). -->
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.25.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
   </ItemGroup>
 

@@ -65,7 +65,7 @@ public record ContextoValidacion(IReadOnlyDictionary<string, ProductoContexto> P
 
 /// <summary>Lo que se sabe de un producto para validar textos y fotos.</summary>
 public record ProductoContexto(string Id, string Nombre, string Descripcion, string Categoria, decimal PrecioAnunciado,
-    bool TienePrecioComparacion, IReadOnlySet<string> FotoIds);
+    bool TienePrecioComparacion, IReadOnlySet<string> FotoIds, string? FotoPrincipal = null, string Marca = "");
 
 public record ProblemaStoryboard(string Ruta, string Mensaje);
 

@@ -11,6 +11,42 @@ namespace PalletControl.Servicios.Videos.Storyboard;
 /// </summary>
 public static class EsquemaStoryboard
 {
+    /// <summary>
+    /// Versión del esquema para la salida estructurada del modelo: sin las restricciones que esa función no admite
+    /// (longitudes, rangos numéricos, patrones, límites de arreglos; las revisa el validador) y con todas las propiedades
+    /// obligatorias (las opcionales aceptan null).
+    /// </summary>
+    public static JsonObject ParaModelo(JsonObject esquema)
+    {
+        var copia = (JsonObject)esquema.DeepClone();
+        copia.Remove("$schema");
+        Adaptar(copia);
+        return copia;
+    }
+
+    private static readonly string[] NoAdmitidas = ["$schema", "maxLength", "minLength", "minimum", "maximum", "pattern", "minItems", "maxItems", "uniqueItems"];
+
+    private static void Adaptar(JsonNode? nodo)
+    {
+        if (nodo is JsonArray arr) { foreach (var x in arr) Adaptar(x); return; }
+        if (nodo is not JsonObject o) return;
+        foreach (var k in NoAdmitidas) o.Remove(k);
+        if (o["properties"] is JsonObject props)
+        {
+            var requeridas = (o["required"] as JsonArray)?.Select(x => x!.GetValue<string>()).ToHashSet() ?? [];
+            foreach (var (nombre, valor) in props.ToList())
+            {
+                Adaptar(valor);
+                if (requeridas.Contains(nombre) || valor is not JsonObject v) continue;
+                // Opcional → obligatoria que acepta null.
+                if (v.ContainsKey("enum")) props[nombre] = new JsonObject { ["anyOf"] = new JsonArray(v.DeepClone(), new JsonObject { ["type"] = "null" }) };
+                else if (v["type"] is JsonValue t) v["type"] = new JsonArray(t.GetValue<string>(), "null");
+            }
+            o["required"] = new JsonArray(props.Select(p => (JsonNode)JsonValue.Create(p.Key)!).ToArray());
+        }
+        foreach (var (k, v) in o.ToList()) if (k != "properties") Adaptar(v);
+    }
+
     public static JsonObject Generar(ContextoValidacion? ctx = null)
     {
         static JsonArray Enum(IEnumerable<string> v) => new(v.Select(x => (JsonNode)JsonValue.Create(x)!).ToArray());

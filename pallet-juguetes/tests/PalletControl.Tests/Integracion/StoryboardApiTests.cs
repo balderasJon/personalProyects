@@ -70,3 +70,53 @@ public class StoryboardApiTests : IClassFixture<SinLoginFactory>
         Assert.Equal(HttpStatusCode.BadRequest, noApto.StatusCode);
     }
 }
+
+/// <summary>Motor creativo de punta a punta con la BD (sin Claude en pruebas: genera por reglas).</summary>
+public class CreativoApiTests : IClassFixture<SinLoginFactory>
+{
+    private readonly SinLoginFactory f;
+    public CreativoApiTests(SinLoginFactory f) => this.f = f;
+
+    private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+
+    private async Task<string> Juguete(HttpClient c, string pal, string codigo, string nombre, string desc)
+    {
+        var id = (await (await c.PostAsJsonAsync("/api/productos", new { codigo, nombre, categoria = "Figuras", cantidad = 1, palletId = pal, precioObjetivo = 299m, caracteristicas = desc })).Json(201)).Str("id");
+        using var form = new MultipartFormDataContent();
+        var img = new ByteArrayContent(Png);
+        img.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        form.Add(img, "imagenes", "foto.png");
+        Assert.True((await c.PostAsync($"/api/productos/{id}/imagenes", form)).IsSuccessStatusCode);
+        return id;
+    }
+
+    [Fact]
+    public async Task Propuestas_YRegenerarEscena()
+    {
+        var c = f.CreateClient();
+        var estado = await (await c.GetAsync("/api/videos/creativo/estado")).Json();
+        Assert.False(estado.GetProperty("claude").GetBoolean());
+
+        var pal = (await (await c.PostAsJsonAsync("/api/pallets", new { nombre = "CR", moneda = "MXN", costoOriginal = 500m, tipoCambio = 1m })).Json(201)).Str("id");
+        var a = await Juguete(c, pal, "CR-1", "Tren de madera", "Tren con vagones de colores");
+        var b = await Juguete(c, pal, "CR-2", "Pelota saltarina", "Rebota muy alto");
+
+        var r = await (await c.PostAsJsonAsync("/api/videos/creativo/propuestas", new { productos = new[] { a }, perfil = "premium", duracionSeg = 14 })).Json();
+        Assert.Equal("reglas", r.Str("fuente"));
+        var props = r.GetProperty("propuestas").EnumerateArray().ToList();
+        Assert.Equal(3, props.Count);
+        var sb = props[0].GetProperty("storyboard");
+        Assert.Equal("premium", sb.Str("perfil"));
+        Assert.Equal("producto_individual", sb.Str("tipoAnuncio"));
+
+        var carrusel = await (await c.PostAsJsonAsync("/api/videos/creativo/propuestas", new { productos = new[] { a, b }, perfil = "divertido" })).Json();
+        Assert.Equal("carrusel", carrusel.GetProperty("propuestas")[0].GetProperty("storyboard").Str("tipoAnuncio"));
+
+        var regen = await (await c.PostAsJsonAsync("/api/videos/creativo/regenerar-escena", new { productos = new[] { a }, storyboard = sb, escenaId = "hook" })).Json();
+        Assert.NotEqual(sb.GetProperty("escenas")[0].GetRawText(), regen.GetProperty("storyboard").GetProperty("escenas")[0].GetRawText());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/api/videos/creativo/propuestas", new { productos = new[] { a }, perfil = "terror" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/api/videos/creativo/propuestas", new { productos = new[] { a }, duracionSeg = 90 })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await c.PostAsJsonAsync("/api/videos/creativo/regenerar-escena", new { productos = new[] { a }, storyboard = sb, escenaId = "zzz" })).StatusCode);
+    }
+}

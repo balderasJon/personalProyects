@@ -18,6 +18,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     ContentRootPath = BuscarRaiz()
 });
+// Secretos locales del usuario (p. ej. Videos:Claude:ApiKey), fuera del repositorio. .NET solo los carga en
+// Development; esta app corre en Production en el equipo del negocio, así que se agregan siempre (opcionales).
+builder.Configuration.AddUserSecrets(typeof(Program).Assembly, optional: true);
 
 // Base de datos SQLite en un solo archivo (por defecto ./datos/pallet.db).
 // Una ruta relativa se resuelve contra la carpeta de la aplicación, no contra donde se lanzó.
@@ -93,6 +96,8 @@ builder.Services.AddSingleton(new AlmacenImagenes(imgDir));
 builder.Services.AddSingleton(new PalletControl.Servicios.Videos.AlmacenVideos(Path.Combine(dbDir, "videos")));
 builder.Services.AddSingleton<PalletControl.Servicios.Videos.FotosVideo>();
 builder.Services.AddScoped<PalletControl.Servicios.Videos.CatalogoVideo>();
+builder.Services.AddSingleton<PalletControl.Servicios.Videos.Creativo.IModeloCreativo, PalletControl.Servicios.Videos.Creativo.ModeloClaude>();
+builder.Services.AddScoped<PalletControl.Servicios.Videos.Creativo.MotorCreativo>();
 builder.Services.AddSingleton<PalletControl.Servicios.Videos.RenderizadorVideos>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PalletControl.Servicios.Videos.RenderizadorVideos>());
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.MultipartBodyLengthLimit = 30 * 1024 * 1024);

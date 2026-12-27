@@ -19,7 +19,7 @@ public static class ContextoStoryboard
             var fotos = new HashSet<string> { p.FotoPrincipal.Id };
             foreach (var f in p.FotosAdicionales) fotos.Add(f.Id);
             productos[id] = new ProductoContexto(p.Id, p.Nombre, p.Descripcion, p.Categoria, p.PrecioAnunciado,
-                p.TienePromocion || (cfg.MostrarPrecioTiendas && p.PrecioTiendas is not null), fotos);
+                p.TienePromocion || (cfg.MostrarPrecioTiendas && p.PrecioTiendas is not null), fotos, p.FotoPrincipal.Id, p.Marca);
         }
         return (new ContextoValidacion(productos, Canales(cfg)), noAptos);
     }
