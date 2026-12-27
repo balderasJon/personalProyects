@@ -26,6 +26,7 @@ public static class VideosApi
     public static void MapVideos(this WebApplication app)
     {
         var api = app.MapGroup("/api/videos").RequireAuthorization();
+        api.MapStoryboard(); // contrato del storyboard de anuncios (catálogo, esquema y validación)
 
         // Estado del generador: requisitos, formatos, modalidades y configuración.
         api.MapGet("/estado", async (AlmacenVideos alm, RenderizadorVideos r) => Results.Ok(new
@@ -222,6 +223,9 @@ public static class VideosApi
         precioAnunciado = p.PrecioAnunciado,
         foto = p.FotoPrincipal is null ? null : "/imagenes/" + p.FotoPrincipal.Archivo,
         fotosAdicionales = p.FotosAdicionales.Select(f => "/imagenes/" + f.Archivo),
+        // Fotos originales con su id (el storyboard las referencia por id; la principal va primero).
+        fotos = (p.FotoPrincipal is null ? [] : new[] { p.FotoPrincipal }).Concat(p.FotosAdicionales)
+            .Select(f => new { id = f.Id, url = "/imagenes/" + f.Archivo, principal = f.Principal }),
         p.Disponibles, p.EstadoComercial, fechaAlta = p.FechaAlta, p.Destacado,
         apto = p.Motivos.Count == 0,
         motivos = p.Motivos.Select(MotivosExclusion.Texto),

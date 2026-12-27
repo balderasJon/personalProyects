@@ -154,6 +154,8 @@ Solo se llenan los campos vacíos o los que llenó una sugerencia y no has edita
 
 Sección **Videos promocionales**: genera un MP4 vertical (1080 × 1920, H.264, 30 FPS) tipo carrusel con la foto, el nombre y el precio de cada juguete, leídos de la base de datos al momento de generar. Modalidades: general, por categoría, seleccionados, ofertas y novedades; formatos para Instagram Stories/Reels, TikTok, Facebook Reels y WhatsApp Status. Vista previa, historial y descarga. No modifica precios ni productos.
 
+Evolución a anuncios publicitarios (storyboard, escenas, perfiles creativos): diagnóstico en [`docs/06-videos-diagnostico.md`](docs/06-videos-diagnostico.md) y arquitectura en [`docs/07-videos-arquitectura.md`](docs/07-videos-arquitectura.md).
+
 Requiere **Node.js** y una instalación única en `video-promos/` (`npm install` y `npx remotion browser ensure`). Detalles, origen de cada dato y licencias de música y fuentes en [`video-promos/README.md`](video-promos/README.md).
 
 ---

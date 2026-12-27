@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: contrato del storyboard de anuncios (Fase 2)
+
+**Agregado** (base de la evolución a anuncios publicitarios; el video actual no cambia):
+- Catálogo controlado (`Servicios/Videos/Storyboard/CatalogoCreativo.cs`): 6 tipos de escena, entradas, salidas, cámaras, transiciones, 12 efectos, animaciones de texto, música, sonidos, canales de llamado a la acción y 4 perfiles (explosivo, cinemático, divertido, premium).
+- Storyboard JSON v1 y su validador: solo ids del catálogo, productos y fotos reales de la selección, textos sin precios ni afirmaciones que no estén en los datos del producto, narrativa (gancho → … → llamado → cierre) y tiempos recalculados.
+- Esquema JSON generado desde el catálogo y endpoints `GET /api/videos/storyboard/catalogo`, `GET /api/videos/storyboard/esquema`, `POST /api/videos/storyboard/validar`.
+- `/api/videos/productos` agrega `fotos` (id, url, principal); no se quitó ningún campo.
+- Copia del catálogo y tipos para Remotion (`video-promos/src/storyboard/`), verificada por una prueba de contrato.
+
+**Impacto en datos**: ninguno. **Documentación**: `docs/06-videos-diagnostico.md`, `docs/07-videos-arquitectura.md`.
+
 ## 2026-12-20 · Catálogo sin precios
 
 **Agregado**: cuarta opción **Sin precios** en «Precio del catálogo». El PDF no muestra ningún precio: ni en las fotos de la portada ni en las fichas (el resto de la ficha queda igual: foto, categoría, nombre, descripción y condición). Con esta opción se pueden incluir todos los juguetes disponibles, aunque no tengan precio capturado.
