@@ -556,5 +556,201 @@ export const CATALOGO = {
         "aparecer"
       ]
     }
+  ],
+  "tipografias": [
+    {
+      "id": "jugueton",
+      "nombre": "Juguetona",
+      "finalidad": "Letra de caricatura para los perfiles enérgicos y redondeada para los sobrios (la original).",
+      "llamativa": {
+        "familia": "Luckiest Guy",
+        "peso": 400,
+        "anchoMayus": 0.5,
+        "anchoMixto": 0.502,
+        "paquete": "@fontsource/luckiest-guy"
+      },
+      "sobria": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "anchoMayus": 0.527,
+        "anchoMixto": 0.459,
+        "paquete": "@fontsource/baloo-2"
+      },
+      "lectura": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "anchoMayus": 0.527,
+        "anchoMixto": 0.459,
+        "paquete": "@fontsource/baloo-2"
+      }
+    },
+    {
+      "id": "redondeada",
+      "nombre": "Redondeada",
+      "finalidad": "Suave y amigable; buena para público infantil.",
+      "llamativa": {
+        "familia": "Fredoka",
+        "peso": 700,
+        "anchoMayus": 0.541,
+        "anchoMixto": 0.455,
+        "paquete": "@fontsource/fredoka"
+      },
+      "sobria": {
+        "familia": "Fredoka",
+        "peso": 700,
+        "anchoMayus": 0.541,
+        "anchoMixto": 0.455,
+        "paquete": "@fontsource/fredoka"
+      },
+      "lectura": {
+        "familia": "Fredoka",
+        "peso": 700,
+        "anchoMayus": 0.541,
+        "anchoMixto": 0.455,
+        "paquete": "@fontsource/fredoka"
+      }
+    },
+    {
+      "id": "impacto",
+      "nombre": "Impacto",
+      "finalidad": "Condensada tipo cartel, en mayúsculas; mucha presencia con textos cortos.",
+      "llamativa": {
+        "familia": "Bebas Neue",
+        "peso": 400,
+        "anchoMayus": 0.34,
+        "anchoMixto": 0.34,
+        "paquete": "@fontsource/bebas-neue"
+      },
+      "sobria": {
+        "familia": "Bebas Neue",
+        "peso": 400,
+        "anchoMayus": 0.34,
+        "anchoMixto": 0.34,
+        "paquete": "@fontsource/bebas-neue"
+      },
+      "lectura": {
+        "familia": "Montserrat",
+        "peso": 800,
+        "anchoMayus": 0.64,
+        "anchoMixto": 0.539,
+        "paquete": "@fontsource/montserrat"
+      }
+    },
+    {
+      "id": "moderna",
+      "nombre": "Moderna",
+      "finalidad": "Geométrica y limpia.",
+      "llamativa": {
+        "familia": "Montserrat",
+        "peso": 800,
+        "anchoMayus": 0.64,
+        "anchoMixto": 0.539,
+        "paquete": "@fontsource/montserrat"
+      },
+      "sobria": {
+        "familia": "Montserrat",
+        "peso": 800,
+        "anchoMayus": 0.64,
+        "anchoMixto": 0.539,
+        "paquete": "@fontsource/montserrat"
+      },
+      "lectura": {
+        "familia": "Montserrat",
+        "peso": 800,
+        "anchoMayus": 0.64,
+        "anchoMixto": 0.539,
+        "paquete": "@fontsource/montserrat"
+      }
+    },
+    {
+      "id": "elegante",
+      "nombre": "Elegante",
+      "finalidad": "Títulos con serifa clásica y textos geométricos.",
+      "llamativa": {
+        "familia": "Playfair Display",
+        "peso": 800,
+        "anchoMayus": 0.595,
+        "anchoMixto": 0.468,
+        "paquete": "@fontsource/playfair-display"
+      },
+      "sobria": {
+        "familia": "Playfair Display",
+        "peso": 800,
+        "anchoMayus": 0.595,
+        "anchoMixto": 0.468,
+        "paquete": "@fontsource/playfair-display"
+      },
+      "lectura": {
+        "familia": "Montserrat",
+        "peso": 800,
+        "anchoMayus": 0.64,
+        "anchoMixto": 0.539,
+        "paquete": "@fontsource/montserrat"
+      }
+    }
+  ],
+  "paletas": [
+    {
+      "id": "noche",
+      "nombre": "Noche (original)",
+      "fondo": "#06102E",
+      "primario": "#16307A",
+      "secundario": "#E63946",
+      "acento": "#FFD60A",
+      "texto": "#FFFFFF"
+    },
+    {
+      "id": "caramelo",
+      "nombre": "Caramelo",
+      "fondo": "#4A1035",
+      "primario": "#8E1F5E",
+      "secundario": "#FF6B9A",
+      "acento": "#FFD23F",
+      "texto": "#FFFFFF"
+    },
+    {
+      "id": "bosque",
+      "nombre": "Bosque",
+      "fondo": "#0B2E24",
+      "primario": "#145A43",
+      "secundario": "#2EC4B6",
+      "acento": "#F9C74F",
+      "texto": "#FFFFFF"
+    },
+    {
+      "id": "oro",
+      "nombre": "Negro y oro",
+      "fondo": "#111111",
+      "primario": "#2A2A2A",
+      "secundario": "#8C6A2F",
+      "acento": "#D4AF37",
+      "texto": "#F5F0E6"
+    },
+    {
+      "id": "claro",
+      "nombre": "Claro",
+      "fondo": "#FFF8EC",
+      "primario": "#FFE1A8",
+      "secundario": "#FF7A59",
+      "acento": "#C1121F",
+      "texto": "#1E1B2E"
+    }
+  ],
+  "estilosCierre": [
+    {
+      "id": "logo_contactos",
+      "nombre": "Logo y contactos",
+      "finalidad": "Logo, título y un panel con los contactos configurados (el original)."
+    },
+    {
+      "id": "tarjeta",
+      "nombre": "Tarjeta",
+      "finalidad": "Todo dentro de una tarjeta con el color principal: logo, nombre del negocio y contactos."
+    },
+    {
+      "id": "minimalista",
+      "nombre": "Minimalista",
+      "finalidad": "Logo y nombre del negocio con mucho aire; solo el contacto principal."
+    }
   ]
 } as const;

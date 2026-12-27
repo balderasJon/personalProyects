@@ -47,7 +47,7 @@ public static class CreativoApi
             try
             {
                 var musicaPropia = cfg.Musica && !string.IsNullOrWhiteSpace(cfg.MusicaArchivo);
-                var r = await motor.PropuestasAsync(new SolicitudCreativa(ids, perfil, tipo, duracion, musicaPropia), ctx, ct);
+                var r = await motor.PropuestasAsync(new SolicitudCreativa(ids, perfil, tipo, duracion, musicaPropia, cfg.Identidad), ctx, ct);
                 return Results.Ok(new { fuente = r.Fuente, modelo = r.Modelo, avisos = r.Avisos,
                     propuestas = r.Propuestas.Select(p => new { fuente = p.Fuente, storyboard = p.Storyboard, avisos = p.Avisos }) });
             }

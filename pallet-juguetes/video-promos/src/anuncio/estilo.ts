@@ -1,7 +1,8 @@
 /** Estilo visual por perfil creativo, siempre con los colores de la identidad configurada. */
 import type React from 'react';
-import { FUENTE_TEXTO, FUENTE_TITULO, sombraTexto } from '../tema';
-import type { PerfilId } from '../storyboard/tipos';
+import { sombraTexto } from '../tema';
+import type { PerfilId, TipografiaId } from '../storyboard/tipos';
+import { fuentesIdentidad } from './fuentes';
 import type { ColoresIdentidad } from './tipos';
 
 export type EstiloPerfil = {
@@ -20,23 +21,40 @@ export type EstiloPerfil = {
 
 const suave = (c: ColoresIdentidad) => `0 6px 28px ${c.fondo}cc, 0 2px 4px ${c.fondo}`;
 
-export const estiloPerfil = (perfil: PerfilId): EstiloPerfil => {
+/** Margen sobre el ancho medido de la fuente, para que el texto nunca roce el borde (contorno, rebote, escala). */
+const MARGEN_ANCHO = 1.2;
+
+/**
+ * El perfil decide el tratamiento (mayúsculas, espaciado, sombra, radios); la tipografía de la identidad decide las fuentes:
+ * llamativa para los perfiles enérgicos (explosivo, divertido) y sobria para los tranquilos (cinemático, premium).
+ */
+export const estiloPerfil = (perfil: PerfilId, tipografia?: TipografiaId | string): EstiloPerfil => {
+  const f = fuentesIdentidad(tipografia);
+  const con = (fu: typeof f.llamativa, mayusculas: boolean) => ({
+    fuenteTitulo: fu.familia, pesoTitulo: fu.peso, mayusculas, proporcion: (mayusculas ? fu.anchoMayus : fu.anchoMixto) * MARGEN_ANCHO,
+  });
   switch (perfil) {
     case 'cinematico':
-      return { fuenteTitulo: FUENTE_TEXTO, pesoTitulo: 800, mayusculas: true, espaciado: 6, proporcion: 0.68, sombra: suave, radio: 18, bordeFoto: () => 'none' };
+      return { ...con(f.sobria, true), espaciado: 6, sombra: suave, radio: 18, bordeFoto: () => 'none' };
     case 'premium':
-      return { fuenteTitulo: FUENTE_TEXTO, pesoTitulo: 800, mayusculas: false, espaciado: 1, proporcion: 0.55, sombra: suave, radio: 28, bordeFoto: (c) => `2px solid ${c.acento}88` };
+      return { ...con(f.sobria, false), espaciado: 1, sombra: suave, radio: 28, bordeFoto: (c) => `2px solid ${c.acento}88` };
     case 'divertido':
-      return { fuenteTitulo: FUENTE_TITULO, pesoTitulo: 400, mayusculas: true, espaciado: 1, proporcion: 0.6, sombra: (c, g) => sombraTexto(c.fondo, g), radio: 56, bordeFoto: (c) => `10px solid ${c.acento}` };
+      return { ...con(f.llamativa, true), espaciado: 1, sombra: (c, g) => sombraTexto(c.fondo, g), radio: 56, bordeFoto: (c) => `10px solid ${c.acento}` };
     case 'explosivo':
     default:
-      return { fuenteTitulo: FUENTE_TITULO, pesoTitulo: 400, mayusculas: true, espaciado: 1, proporcion: 0.6, sombra: (c, g) => sombraTexto(c.fondo, g), radio: 40, bordeFoto: (c) => `8px solid ${c.texto}` };
+      return { ...con(f.llamativa, true), espaciado: 1, sombra: (c, g) => sombraTexto(c.fondo, g), radio: 40, bordeFoto: (c) => `8px solid ${c.texto}` };
   }
 };
 
+/** Fuente de lectura de la identidad (textos secundarios, contacto, etiquetas). */
+export const fuenteLectura = (tipografia?: TipografiaId | string): React.CSSProperties => {
+  const l = fuentesIdentidad(tipografia).lectura;
+  return { fontFamily: l.familia, fontWeight: l.peso };
+};
+
 /** Estilo del texto secundario (siempre la fuente de lectura). */
-export const textoSecundario = (c: ColoresIdentidad, tam = 46): React.CSSProperties => ({
-  fontFamily: FUENTE_TEXTO, fontWeight: 800, fontSize: tam, lineHeight: 1.12, color: c.texto, textAlign: 'center', textShadow: suave(c),
+export const textoSecundario = (c: ColoresIdentidad, tam = 46, tipografia?: TipografiaId | string): React.CSSProperties => ({
+  ...fuenteLectura(tipografia), fontSize: tam, lineHeight: 1.12, color: c.texto, textAlign: 'center', textShadow: suave(c),
 });
 
 /** Color legible (negro o blanco) sobre un fondo dado. */

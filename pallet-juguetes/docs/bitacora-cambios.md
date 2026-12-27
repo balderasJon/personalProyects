@@ -2,6 +2,18 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: identidad visual configurable (Fase 5)
+
+**Agregado** (el video carrusel actual no cambia):
+- Identidad visual de los anuncios: 5 colores con revisión de contraste (WCAG), 5 paletas de partida, 5 tipografías, 3 estilos de cierre, logo opcional en la esquina y textos del llamado a la acción por canal.
+- Tarjeta «4. Identidad visual de los anuncios» en Videos promocionales, con muestra de colores y validación mientras se edita.
+- Endpoints `GET /api/videos/identidad/catalogo`, `GET|PUT /api/videos/identidad`, `POST /api/videos/identidad/validar`.
+- El motor creativo toma el texto del llamado de la identidad.
+
+**Dependencias**: 4 fuentes `@fontsource` con licencia OFL (Bebas Neue, Montserrat, Fredoka, Playfair Display).
+
+**Impacto en datos**: `datos/videos/configuracion.json` gana el bloque `identidad`. Las configuraciones existentes siguen funcionando con los valores originales. **Documentación**: `docs/07-videos-arquitectura.md` (sección Fase 5).
+
 ## 2026-12-27 · Videos: motor creativo con Claude (Fase 4)
 
 **Agregado** (el video actual no cambia):

@@ -20,6 +20,9 @@ export type PistaId = IdDe<typeof CATALOGO.musica>;
 export type SonidoId = IdDe<typeof CATALOGO.sonidos>;
 export type CanalCtaId = IdDe<typeof CATALOGO.canalesCta>;
 export type PerfilId = IdDe<typeof CATALOGO.perfiles>;
+export type TipografiaId = IdDe<typeof CATALOGO.tipografias>;
+export type PaletaId = IdDe<typeof CATALOGO.paletas>;
+export type EstiloCierreId = IdDe<typeof CATALOGO.estilosCierre>;
 
 export type EscenaStoryboard = {
   id: string;

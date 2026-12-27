@@ -43,7 +43,7 @@ const ejemploAnuncio: PropsAnuncio = {
     cta: { texto: 'Envíanos un mensaje', textoSecundario: '', canal: 'mensaje_directo' },
   },
   productos: [],
-  identidad: { nombre: '', logoUrl: null, colores: COLORES_PREDETERMINADOS, contacto: { telefono: '', whatsApp: '', facebook: '', instagram: '', tikTok: '' } },
+  identidad: { nombre: '', logoUrl: null, colores: COLORES_PREDETERMINADOS, tipografia: 'jugueton', estiloCierre: 'logo_contactos', logoEnEscenas: false, contacto: { telefono: '', whatsApp: '', facebook: '', instagram: '', tikTok: '' } },
   audio: { musicaPropiaUrl: null, efectos: true },
 };
 

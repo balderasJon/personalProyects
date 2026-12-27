@@ -28,6 +28,7 @@ public static class VideosApi
         var api = app.MapGroup("/api/videos").RequireAuthorization();
         api.MapStoryboard(); // contrato del storyboard de anuncios (catálogo, esquema y validación)
         api.MapCreativo();   // motor creativo: propuestas y regeneración de escenas
+        api.MapIdentidad();  // identidad visual de los anuncios (colores, tipografía, cierre, llamado)
 
         // Estado del generador: requisitos, formatos, modalidades y configuración.
         api.MapGet("/estado", async (AlmacenVideos alm, RenderizadorVideos r) => Results.Ok(new

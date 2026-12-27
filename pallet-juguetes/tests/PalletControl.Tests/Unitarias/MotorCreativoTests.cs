@@ -94,6 +94,17 @@ public class MotorCreativoTests
     }
 
     [Fact]
+    public async Task Claude_ElLlamadoLoDefineLaIdentidad()
+    {
+        var m = new ModeloFalso(true, Resp(Propuesta("¿Listo para la aventura?"), Propuesta("Mira quién llegó"), Propuesta("El robot que brilla")));
+        var id = new PalletControl.Servicios.Videos.Identidad.IdentidadVisual { CtaWhatsApp = "¡Mándanos un mensaje!", CtaSecundario = "Te respondemos pronto" };
+        var r = await Motor(m).PropuestasAsync(Sol() with { Identidad = id }, Ctx());
+        Assert.Equal("claude", r.Fuente);
+        Assert.All(r.Propuestas, p => Assert.Equal("¡Mándanos un mensaje!", p.Storyboard.Cta!.Texto));
+        Assert.All(r.Propuestas, p => Assert.Equal("Te respondemos pronto", p.Storyboard.Cta!.TextoSecundario));
+    }
+
+    [Fact]
     public async Task Claude_Falla_SeUsanReglasConAviso()
     {
         var m = new ModeloFalso(true, new RespuestaModelo(null, "Claude está saturado por ahora."));

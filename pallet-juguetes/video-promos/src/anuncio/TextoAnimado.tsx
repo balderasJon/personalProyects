@@ -14,11 +14,11 @@ const limitar = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
  */
 export const TextoAnimado: React.FC<{
   texto: string; animacion: AnimacionTextoId; perfil: PerfilId; colores: ColoresIdentidad;
-  ancho: number; tamMax: number; maxCar?: number; inicio?: number; enfasis?: boolean;
-}> = ({ texto, animacion, perfil, colores, ancho, tamMax, maxCar = 14, inicio = 0, enfasis = true }) => {
+  ancho: number; tamMax: number; maxCar?: number; inicio?: number; enfasis?: boolean; tipografia?: string;
+}> = ({ texto, animacion, perfil, colores, ancho, tamMax, maxCar = 14, inicio = 0, enfasis = true, tipografia }) => {
   const frame = useCurrentFrame() - inicio;
   const { fps } = useVideoConfig();
-  const est = estiloPerfil(perfil);
+  const est = estiloPerfil(perfil, tipografia);
   const t = est.mayusculas ? texto.toLocaleUpperCase('es-MX') : texto;
   const renglones = renglonesAjustados(t, ancho, maxCar, tamMax, est.proporcion + est.espaciado / 100);
   const config = resorte(perfil);

@@ -127,6 +127,8 @@ public class ConfiguracionVideo
     public int MaxProductos { get; set; } = 40;
     /// <summary>Juguetes destacados (ids reales de productos).</summary>
     public List<string> Destacados { get; set; } = [];
+    /// <summary>Identidad visual de los anuncios (Fase 5). Las configuraciones anteriores sin este bloque usan los valores predeterminados.</summary>
+    public Identidad.IdentidadVisual Identidad { get; set; } = new();
 }
 
 /// <summary>Un video generado (datos/videos/historial.json). Guarda una copia de nombre y precio solo como registro de lo que se publicó.</summary>

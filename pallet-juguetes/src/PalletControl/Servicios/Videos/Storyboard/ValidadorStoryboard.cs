@@ -193,6 +193,19 @@ public static class ValidadorStoryboard
             { E(ruta, "Solo se puede hablar de oferta o promoción cuando el producto tiene un precio de comparación real."); return; }
     }
 
+    /// <summary>
+    /// Reglas de texto sin datos de producto (textos que captura el usuario para la identidad): longitud, sin marcado,
+    /// sin números ni afirmaciones comerciales (descuentos, envíos, existencias…). Devuelve los mensajes de error.
+    /// </summary>
+    public static List<string> RevisarTextoLibre(string texto, int max)
+    {
+        var errores = new List<string>();
+        RevisarTexto(Limpiar(texto), max, "", [], (_, m) => errores.Add(m
+            .Replace("menciona números que no están en los datos del producto", "no puede llevar números")
+            .Replace(" que no estén en los datos del producto", "")));
+        return errores;
+    }
+
     /// <summary>Recorta, quita saltos de línea, caracteres de control y espacios repetidos.</summary>
     public static string Limpiar(string? s)
     {

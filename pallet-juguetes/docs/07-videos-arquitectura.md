@@ -27,7 +27,7 @@ Fecha: 2026-12-27 · Base: diagnóstico de la Fase 1 (`docs/06-videos-diagnostic
 | 7 | Video Rendering Engine | Cola, progreso, cancelación, MP4 | `RenderizadorVideos` + `render.mjs` | Existente; se amplía en la Fase 7 |
 | 8 | Video Preview and Editor | Reproducir y editar el storyboard sin renderizar | Navegador: `@remotion/player` con las mismas escenas | Fase 6 |
 | 9 | Export Manager | Formatos, zonas seguras, historial, descarga | `AlmacenVideos` + endpoints | Existente; se amplía en la Fase 8 |
-| — | Identidad visual | Marca, logo, colores, tipografías, estilo, cierre, contacto, CTA | `ConfiguracionVideo` → `IdentidadVisual` | Fase 5 |
+| — | Identidad visual | Marca, logo, colores, tipografías, estilo, cierre, contacto, CTA | `ConfiguracionVideo` → `IdentidadVisual` | **Fase 5 ✔** |
 
 ## 3. Flujos
 
@@ -225,7 +225,7 @@ Todas comparten `Marco.tsx`, que dibuja por capas: fondo del perfil → foto des
 | Revisión cuadro por cuadro (hojas de contacto) | Textos dentro de la zona segura. Se corrigieron dos detalles: la máscara cortaba los acentos y sobraba espacio entre la foto horizontal y su texto |
 | Pruebas .NET | Sin cambios en C#; siguen pasando todas |
 
-**Pendiente por fase:** conectar la composición con el backend (render de un storyboard desde la aplicación) en las Fases 7 y 8, la identidad visual configurable en la Fase 5 y el editor con vista previa en la Fase 6.
+**Pendiente por fase:** conectar la composición con el backend (render de un storyboard desde la aplicación) en las Fases 7 y 8, la identidad visual configurable en la Fase 5 (hecho, ver abajo) y el editor con vista previa en la Fase 6.
 
 ---
 
@@ -353,3 +353,116 @@ Las pruebas **nunca** llaman a Claude: la fábrica de pruebas pone `Videos:Claud
 - `CreativoApiTests` (integración): propuestas individual y carrusel, regenerar escena y errores 400 y 404.
 - **Verificado con la app corriendo**: con una clave falsa en *user-secrets*, `estado` reporta Claude activo. La solicitud real llegó al servicio de Anthropic, que respondió «no autorizado»; el motor lo avisó y entregó 3 propuestas por reglas en 0.5 s. También se verificó que el SDK arma la solicitud esperada: modelo, `output_config` con esfuerzo y esquema, `fallbacks` y beta.
 - **No probado**: una generación exitosa con Claude, porque requiere una clave válida. Es la primera prueba a hacer en el equipo del negocio una vez configurada la clave.
+
+---
+
+# Fase 5 · Identidad visual configurable
+
+## Qué se configura
+
+| Elemento | Opciones | Dónde se usa |
+|---|---|---|
+| Colores | 5 colores (fondo, principal, secundario, acento, texto) y 5 paletas de partida | Todas las escenas del anuncio |
+| Tipografía | 5 combinaciones del catálogo (ver tabla) | Títulos, textos secundarios, contacto |
+| Estilo de cierre | Logo y contactos (original), Tarjeta, Minimalista | Escena `cierre_marca` |
+| Logo en escenas | Sí / no (solo si hay logotipo) | Esquina superior derecha de exhibición, detalle, precio y llamado |
+| Textos del llamado | Uno por canal (WhatsApp, teléfono, mensaje) y un segundo renglón opcional | Botón y texto de la escena `llamado` |
+
+El nombre comercial, el logotipo y los contactos ya existían en la configuración general y se reutilizan; no se duplicaron. El código no contiene nombres comerciales. Los colores «originales» son el valor predeterminado y una paleta más.
+
+**El video carrusel actual no cambia**: conserva su diseño (`tema.ts`). La identidad aplica a la composición «Anuncio».
+
+## Reglas de validación
+
+| Regla | Tipo | Criterio |
+|---|---|---|
+| Formato de color | Error | `#RRGGBB` |
+| Texto sobre fondo | Error | Contraste WCAG 2.x ≥ 4.5:1 (nivel AA para texto normal) |
+| Texto sobre paneles del color principal | Recomendación | ≥ 3:1 (AA para texto grande) |
+| Acento (precio, botón) sobre fondo | Recomendación | ≥ 3:1 |
+| Tipografía y estilo de cierre | Error | Solo ids del catálogo |
+| Textos del llamado | Error | Máximo 32 caracteres (segundo renglón: 60). Mismas reglas que los textos que genera Claude: sin marcado ni enlaces, sin números, sin descuentos, envíos, regalos, existencias, garantías ni plazos. Vacío = texto predeterminado |
+
+La pantalla valida mientras se eligen los colores (`POST /identidad/validar`) y muestra los errores y recomendaciones con el contraste calculado. Si una identidad guardada se edita a mano y deja de ser válida, el render usa la predeterminada (`PropsIdentidad.Crear`).
+
+**Por qué las reglas de afirmaciones aplican también al usuario**: los textos del llamado aparecen en todos los anuncios, con cualquier producto. Una frase como «envío gratis» o «últimas piezas» sería una promesa general que el sistema no puede respaldar con datos.
+
+## Tipografías
+
+| Id | Llamativa (explosivo, divertido) | Sobria (cinemático, premium) | Lectura |
+|---|---|---|---|
+| `jugueton` (original) | Luckiest Guy | Baloo 2 | Baloo 2 |
+| `redondeada` | Fredoka | Fredoka | Fredoka |
+| `impacto` | Bebas Neue | Bebas Neue | Montserrat |
+| `moderna` | Montserrat | Montserrat | Montserrat |
+| `elegante` | Playfair Display | Playfair Display | Montserrat |
+
+El perfil decide el tratamiento (mayúsculas, espaciado, sombra) y la tipografía decide la fuente. Para que el texto nunca se salga del encuadre, el tamaño se calcula con el **ancho real de cada fuente**, medido en Chromium con un texto en español, más un margen de 1.2. Por ejemplo, Bebas Neue mide 0.34 del tamaño de letra por carácter y Montserrat 0.64. Las medidas están en el catálogo (`FuenteCatalogo.AnchoMayus` / `AnchoMixto`).
+
+## Contrato con Remotion
+
+`IdentidadVisual` (`video-promos/src/anuncio/tipos.ts`) agrega `tipografia`, `estiloCierre` y `logoEnEscenas`. Las tipografías, paletas y estilos de cierre forman parte del catálogo generado (`catalogo.ts`). La prueba de contrato C# ↔ TypeScript los cubre, y TypeScript rechaza ids inexistentes al compilar.
+
+## Endpoints
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/api/videos/identidad/catalogo` | Tipografías, paletas, estilos de cierre, límites e identidad predeterminada |
+| GET | `/api/videos/identidad` | Identidad guardada (o la predeterminada) y recomendaciones |
+| POST | `/api/videos/identidad/validar` | Valida sin guardar |
+| PUT | `/api/videos/identidad` | Valida y guarda; 400 con la lista de errores |
+
+`GET /api/videos/estado` incluye la identidad en `configuracion.identidad`. El `PUT /configuracion` existente no la modifica.
+
+## Motor creativo
+
+El texto del llamado lo define el negocio:
+- Las propuestas por reglas usan los textos de la identidad.
+- En las propuestas de Claude, el motor reemplaza `cta.texto` por el texto configurado para el canal y, si hay segundo renglón, también `cta.textoSecundario`.
+
+## Dependencias agregadas
+
+| Paquete | Versión | Tamaño | Licencia | Justificación |
+|---|---|---|---|---|
+| `@fontsource/bebas-neue` | 6.0.0 | 100 KB | OFL 1.1 | Tipografía «Impacto» |
+| `@fontsource/montserrat` | 6.0.1 | 2.5 MB | OFL 1.1 | Lectura de «Impacto» y «Elegante»; tipografía «Moderna» |
+| `@fontsource/fredoka` | 6.0.0 | 324 KB | OFL 1.1 | Tipografía «Redondeada» |
+| `@fontsource/playfair-display` | 6.0.1 | 1.2 MB | OFL 1.1 | Tipografía «Elegante» |
+
+Sin fuentes adicionales, la opción de tipografía no tendría a qué cambiar: solo existían Luckiest Guy y Baloo 2. Se usa el mismo mecanismo que ya tenía el proyecto: paquetes `@fontsource`, empaquetados con el render y sin internet. El render solo carga los pesos usados. No hay dependencias nuevas en .NET.
+
+## Archivos
+
+| Archivo | Cambio |
+|---|---|
+| `Servicios/Videos/Identidad/IdentidadVisual.cs` | Modelo, textos predeterminados, `ValidadorIdentidad` (contraste WCAG) |
+| `Servicios/Videos/Identidad/PropsIdentidad.cs` | Identidad para las props de Remotion (la usará el render en la Fase 7) |
+| `Servicios/Videos/Storyboard/CatalogoCreativo.cs` | Tipografías (con fuentes medidas), paletas, estilos de cierre |
+| `Servicios/Videos/Storyboard/ValidadorStoryboard.cs` | `RevisarTextoLibre` (reglas de texto sin datos de producto) |
+| `Servicios/Videos/ModelosVideo.cs` | `ConfiguracionVideo.Identidad` |
+| `Endpoints/IdentidadApi.cs`, `Endpoints/VideosApi.cs` | Endpoints de identidad |
+| `Servicios/Videos/Creativo/*`, `Endpoints/CreativoApi.cs` | Llamado a la acción desde la identidad |
+| `wwwroot/js/videos.js`, `wwwroot/css/videos.css` | Tarjeta «4. Identidad visual de los anuncios» |
+| `video-promos/src/anuncio/fuentes.ts` | Fuentes del catálogo y carga |
+| `video-promos/src/anuncio/estilo.ts`, `TextoAnimado.tsx`, `AnuncioVideo.tsx`, `tipos.ts`, `escenas/*` | Fuentes desde la identidad; 3 estilos de cierre; logo en esquina |
+| `video-promos/src/storyboard/catalogo.ts`, `tipos.ts` | Catálogo regenerado; tipos `TipografiaId`, `PaletaId`, `EstiloCierreId` |
+| `video-promos/package.json`, `package-lock.json` | 4 fuentes |
+
+## Pruebas de la Fase 5
+
+- **`IdentidadTests`**:
+  - predeterminada válida; las 5 paletas, válidas y sin recomendaciones;
+  - contraste contra valores de referencia de WCAG (21:1, 1:1 y el gris #767676, 4.54:1);
+  - colores con formato inválido o con poco contraste; catálogos cerrados;
+  - 5 textos de llamado prohibidos; textos vacíos y longitud máxima;
+  - una identidad guardada inválida usa la predeterminada; el logo en escenas requiere logotipo;
+  - las fuentes medidas; el generador por reglas usa los textos de la identidad.
+- **`MotorCreativoTests`**: con Claude simulado, el texto del llamado sale de la identidad.
+- **`IdentidadApiTests`** (integración): catálogo, valores predeterminados, validar, 3 casos inválidos (400), guardado, y que `PUT /configuracion` no borra la identidad.
+- **Renders** (scratch, 1080×1920, 30 FPS, H.264 + AAC):
+  - explosivo + Impacto + Caramelo + Tarjeta + logo en escenas;
+  - premium carrusel + Elegante + Negro y oro + Minimalista;
+  - divertido + Redondeada + Claro + Logo y contactos.
+
+  Se revisaron cuadro por cuadro: fuentes cargadas, textos dentro del encuadre, contraste del tema claro y cierres.
+- **Pantalla** (Playwright, escritorio y celular): paleta, validación en vivo (afirmación y contraste), guardado y recarga, sin errores de JavaScript.

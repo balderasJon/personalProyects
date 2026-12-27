@@ -27,3 +27,22 @@
 .vid-listo{display:flex;flex-direction:column;gap:8px}
 .vid-player{width:100%;max-width:320px;aspect-ratio:9/16;background:#000;border-radius:12px;align-self:center}
 .vid-tw{overflow:auto}
+
+/* Identidad visual de los anuncios */
+.vid-paletas{display:flex;flex-wrap:wrap;gap:8px}
+.vid-paleta{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:6px 8px;cursor:pointer;font-size:.8rem}
+.vid-paleta i{width:14px;height:22px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.vid-paleta span{margin-left:6px}
+.vid-colores{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.vid-color{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;max-width:90px;text-align:center}
+.vid-color input{width:52px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--surface)}
+.vid-id-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:10px}
+.vid-id-grid .callout ul{margin:4px 0 0;padding-left:18px}
+.vid-muestra{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;font-family:system-ui,sans-serif}
+.vid-m-precio{font-weight:800;font-size:1.2rem;border-radius:8px;padding:2px 10px}
+.vid-m-panel{font-size:.7rem;font-weight:700;border:2px solid;border-radius:8px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid-m-boton{font-size:.7rem;font-weight:800;border-radius:999px;padding:4px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid-m-sec{position:absolute;left:0;right:0;bottom:0;height:6px}
+@media (max-width:520px){.vid-id-grid{grid-template-columns:1fr}.vid-muestra{max-width:180px;margin:0 auto}}
+.callout.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+.callout.bad::before{content:"\f33a";color:var(--bad)}

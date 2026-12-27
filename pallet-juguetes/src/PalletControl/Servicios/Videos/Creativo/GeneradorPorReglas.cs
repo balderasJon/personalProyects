@@ -94,8 +94,8 @@ public static class GeneradorPorReglas
             Cta = new LlamadoAccion
             {
                 Canal = canal,
-                Texto = canal switch { "whatsapp" => "Escríbenos por WhatsApp", "telefono" => "Llámanos", _ => "Envíanos un mensaje" },
-                TextoSecundario = "",
+                Texto = (s.Identidad ?? new()).TextoCta(canal),
+                TextoSecundario = s.Identidad?.CtaSecundario ?? "",
             },
         };
     }

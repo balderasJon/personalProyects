@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Html5Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useVideoConfig } from 'remotion';
 import { TransitionSeries } from '@remotion/transitions';
-import { FUENTE_TEXTO, FUENTE_TITULO } from '../tema';
+import { descriptoresCarga, fuentesIdentidad } from './fuentes';
 import { cuadrosTransicion, cuadrosTotales, type EscenaStoryboard, type SonidoId, type TipoEscenaId } from '../storyboard/tipos';
 import { BrandOutroScene } from './escenas/BrandOutroScene';
 import { CallToActionScene } from './escenas/CallToActionScene';
@@ -37,17 +37,18 @@ const momentoSonido = (s: SonidoId, e: EscenaStoryboard, cuadros: number): numbe
 
 const VOLUMEN_SONIDO: Record<SonidoId, number> = { whoosh: 0.5, impacto: 0.8, pop: 0.7, destello: 0.6, tada: 0.6, clic: 0.6, subida: 0.5 };
 
-const useFuentes = () => {
+/** Espera a que las fuentes de la tipografía elegida estén cargadas antes de dibujar (evita medir con una fuente de respaldo). */
+const useFuentes = (tipografia: string) => {
   const [handle] = useState(() => delayRender('Cargando fuentes'));
   useEffect(() => {
-    Promise.all([document.fonts.load(`400 100px ${FUENTE_TITULO.split(',')[0]}`), document.fonts.load(`800 100px ${FUENTE_TEXTO.split(',')[0]}`)])
+    Promise.all(descriptoresCarga(fuentesIdentidad(tipografia)).map((d) => document.fonts.load(d)))
       .catch(() => undefined).finally(() => continueRender(handle));
-  }, [handle]);
+  }, [handle, tipografia]);
 };
 
 /** Composición «Anuncio»: dibuja un storyboard validado, escena por escena, con transiciones, música y efectos sincronizados. */
 export const AnuncioVideo: React.FC<PropsAnuncio> = (props) => {
-  useFuentes();
+  useFuentes(props.identidad.tipografia);
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const { storyboard, productos, audio } = props;
   const escenas = storyboard.escenas;

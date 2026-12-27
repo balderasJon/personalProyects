@@ -19,9 +19,9 @@ export const HookScene: React.FC<PropsEscena> = (p) => {
     <Marco p={p} centroY={centroY} fondoFoto={false}>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 40, padding: '0 70px' }}>
         <div style={{ ...estilo, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24 }}>
-          <TextoAnimado texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
+          <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
             ancho={a.ancho * 0.88} tamMax={fotoUrl ? 130 : 160} maxCar={12} />
-          {escena.textoSecundario && <div style={textoSecundario(colores, 54)}>{escena.textoSecundario}</div>}
+          {escena.textoSecundario && <div style={textoSecundario(colores, 54, anuncio.identidad.tipografia)}>{escena.textoSecundario}</div>}
         </div>
         {fotoUrl && (
           <div style={estiloFoto}>

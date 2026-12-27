@@ -24,8 +24,10 @@ function render(){
   var b=cuerpo();if(!b)return;
   var n=++st.pide;
   if(!st.estado)b.innerHTML='<div class="card"><p class="muted">Consultando juguetes en la base de datos…</p></div>';
-  Promise.all([PC.api('GET','videos/estado'),PC.api('GET','videos/productos'),PC.api('GET','videos/historial')]).then(function(r){
+  Promise.all([PC.api('GET','videos/estado'),PC.api('GET','videos/productos'),PC.api('GET','videos/historial'),
+    st.catId?Promise.resolve(st.catId):PC.api('GET','videos/identidad/catalogo')]).then(function(r){
     if(n!==st.pide)return;
+    st.catId=r[3];
     st.estado=r[0];st.productos=r[1].productos;st.categorias=r[1].categorias;st.historial=r[2];
     var ids={};st.productos.forEach(function(p){ids[p.id]=1});st.sel=st.sel.filter(function(id){return ids[id]});
     pintar();revisar();
@@ -57,6 +59,7 @@ function pintar(){
       '<div id="vidTrabajo"></div></div>'+
     // 3. Marca y textos
     formConfig(c)+
+    formIdentidad(c.identidad||st.catId.predeterminada)+
    '</div>'+
    '<div class="vid-col">'+
     '<div class="card"><div class="pf"><h3 style="margin:0">Juguetes en la base de datos</h3><span class="small muted">'+st.productos.filter(function(p){return p.apto}).length+' de '+st.productos.length+' listos para video</span></div>'+
@@ -69,7 +72,7 @@ function pintar(){
     '<div class="card"><h3>Historial de videos</h3><div id="vidHist"></div></div>'+
    '</div>'+
   '</div>';
-  catalogo();historial();ordenSeleccion();enlazar();
+  catalogo();historial();ordenSeleccion();enlazar();enlazarIdentidad();
   if(st.trabajo)seguir(st.trabajo);
 }
 
@@ -106,6 +109,72 @@ function formConfig(c){
     PC.fld('cPlat','Precio promocional de','<select class="sel" id="cPlat"><option value="">No usar</option>'+plats.map(function(p){return opt(p.codigo,p.nombre,p.codigo===c.plataformaPrecios)}).join('')+'</select>','Usa el precio promocional vigente calculado en Análisis › Simulador para esa plataforma.')+
   '</div><div class="row"><button class="btn primary" type="submit"><i class="bi bi-check2" aria-hidden="true"></i>Guardar</button></div></form>';
 }
+
+/* ---------------- identidad visual de los anuncios ---------------- */
+var COLORES_ID=[['fondo','Fondo'],['primario','Principal'],['secundario','Secundario'],['acento','Acento (precio, botón)'],['texto','Texto']];
+function formIdentidad(i){
+  var k=st.catId,c=i.colores,tieneLogo=!!(st.estado.configuracion.logo);
+  var tip=k.tipografias.filter(function(t){return t.id===i.tipografia})[0]||k.tipografias[0];
+  var cie=k.estilosCierre.filter(function(t){return t.id===i.estiloCierre})[0]||k.estilosCierre[0];
+  return '<form class="card" id="vidId"><h3>4. Identidad visual de los anuncios</h3>'+
+    '<p class="small muted" style="margin:0">Colores, letra, cierre y llamado a la acción de los anuncios por storyboard. El nombre, el logotipo y los contactos se toman de la sección 3. El video carrusel conserva su diseño.</p>'+
+    '<div class="f full"><label>Paletas de partida</label><div class="vid-paletas">'+k.paletas.map(function(p){
+      return '<button type="button" class="vid-paleta" data-paleta="'+esc(p.id)+'" title="'+esc(p.nombre)+'">'+
+        ['fondo','primario','secundario','acento','texto'].map(function(x){return '<i style="background:'+esc(p[x])+'"></i>'}).join('')+'<span>'+esc(p.nombre)+'</span></button>'}).join('')+
+    '</div><span class="hint">Aplica los 5 colores; después puedes ajustar cada uno.</span></div>'+
+    '<div class="vid-colores">'+COLORES_ID.map(function(x){return '<label class="vid-color"><input type="color" id="iC_'+x[0]+'" value="'+esc(c[x[0]])+'"><span>'+esc(x[1])+'</span></label>'}).join('')+'</div>'+
+    '<div class="vid-id-grid"><div><div id="iMuestra">'+muestraIdentidad(i)+'</div><span class="hint">Muestra con datos de ejemplo; la letra elegida se ve en el video.</span></div><div id="iRevision" class="small"></div></div>'+
+    '<div class="form">'+
+    PC.fld('iTip','Tipografía','<select class="sel" id="iTip">'+k.tipografias.map(function(t){return opt(t.id,t.nombre,t.id===i.tipografia)}).join('')+'</select>','<span id="iTipH">'+esc(tip.finalidad)+' ('+esc(tip.llamativa)+(tip.lectura!==tip.llamativa?' + '+esc(tip.lectura):'')+')</span>',true)+
+    PC.fld('iCie','Estilo de cierre','<select class="sel" id="iCie">'+k.estilosCierre.map(function(t){return opt(t.id,t.nombre,t.id===i.estiloCierre)}).join('')+'</select>','<span id="iCieH">'+esc(cie.finalidad)+'</span>',true)+
+    '<div class="f full vid-checks"><label><input type="checkbox" id="iLogo"'+(i.logoEnEscenas?' checked':'')+(tieneLogo?'':' disabled')+'> Mostrar el logotipo pequeño en la esquina de las escenas'+(tieneLogo?'':' <span class="muted small">(sube un logotipo en la sección 3)</span>')+'</label></div>'+
+    PC.fld('iWa','Llamado por WhatsApp','<input class="inp" id="iWa" maxlength="'+k.maxTextoCta+'" value="'+esc(i.ctaWhatsApp)+'">')+
+    PC.fld('iTel','Llamado por teléfono','<input class="inp" id="iTel" maxlength="'+k.maxTextoCta+'" value="'+esc(i.ctaTelefono)+'">')+
+    PC.fld('iMsg','Llamado por mensaje','<input class="inp" id="iMsg" maxlength="'+k.maxTextoCta+'" value="'+esc(i.ctaMensaje)+'">','Cuando no hay WhatsApp ni teléfono configurados.')+
+    PC.fld('iSec','Segundo renglón del llamado (opcional)','<input class="inp" id="iSec" maxlength="'+k.maxTextoCtaSecundario+'" value="'+esc(i.ctaSecundario)+'">','Sin precios, números, descuentos, envíos ni existencias: lo que se anuncia debe poder respaldarse.',true)+
+    '</div><div class="row"><button class="btn primary" type="submit"><i class="bi bi-check2" aria-hidden="true"></i>Guardar identidad</button>'+
+    '<button class="btn" type="button" id="iRest">Restaurar la original</button></div></form>';
+}
+/* Muestra aproximada con los colores elegidos (letra genérica: la tipografía elegida se ve en el video). */
+function muestraIdentidad(i){
+  var c=i.colores,tinta=contrasteTinta(c.acento),nom=st.estado.configuracion.nombreComercial||'Tu negocio';
+  return '<div class="vid-muestra" style="background:radial-gradient(circle at 50% 30%,'+esc(c.primario)+','+esc(c.fondo)+' 70%);color:'+esc(c.texto)+'">'+
+    '<b style="font-size:1.25rem;line-height:1.1">¡Mira esto!</b><b style="color:'+esc(c.acento)+';font-size:1.1rem">Nombre del juguete</b>'+
+    '<span class="vid-m-precio" style="background:'+esc(c.acento)+';color:'+tinta+'">$999</span>'+
+    '<span class="vid-m-panel" style="background:'+esc(c.primario)+';border-color:'+esc(c.acento)+'">'+esc(nom)+'</span>'+
+    '<span class="vid-m-boton" style="background:'+esc(c.acento)+';color:'+tinta+'">'+esc(i.ctaWhatsApp||'Escríbenos')+'</span>'+
+    '<i class="vid-m-sec" style="background:'+esc(c.secundario)+'"></i></div>';
+}
+function contrasteTinta(hex){var n=parseInt(String(hex).slice(1,7),16)||0;return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))>150?'#111111':'#FFFFFF'}
+function leerIdentidad(){var v=function(id){return document.getElementById(id).value},col={};
+  COLORES_ID.forEach(function(x){col[x[0]]=v('iC_'+x[0]).toUpperCase()});
+  return {colores:col,tipografia:v('iTip'),estiloCierre:v('iCie'),logoEnEscenas:$('#iLogo').checked,
+    ctaWhatsApp:v('iWa'),ctaTelefono:v('iTel'),ctaMensaje:v('iMsg'),ctaSecundario:v('iSec')}}
+function pintarRevision(r){var el=$('#iRevision');if(!el)return;
+  var e=(r.errores||[]),a=(r.avisos||[]);
+  el.innerHTML=(e.length?'<div class="callout bad"><b>Por corregir</b><ul>'+e.map(function(x){return '<li>'+esc(x.mensaje)+'</li>'}).join('')+'</ul></div>':'')+
+    (a.length?'<div class="callout sun"><b>Recomendaciones</b><ul>'+a.map(function(x){return '<li>'+esc(x.mensaje)+'</li>'}).join('')+'</ul></div>':'')+
+    (!e.length&&!a.length?'<p class="muted"><i class="bi bi-check2-circle" aria-hidden="true"></i> Contraste y textos correctos.</p>':'')}
+var tId=0;
+function enlazarIdentidad(){
+  var f=$('#vidId');if(!f)return;var k=st.catId;
+  function revisarId(){var i=leerIdentidad();$('#iMuestra').innerHTML=muestraIdentidad(i);
+    var t=k.tipografias.filter(function(x){return x.id===i.tipografia})[0],c=k.estilosCierre.filter(function(x){return x.id===i.estiloCierre})[0];
+    if(t)$('#iTipH').textContent=t.finalidad+' ('+t.llamativa+(t.lectura!==t.llamativa?' + '+t.lectura:'')+')';if(c)$('#iCieH').textContent=c.finalidad;
+    clearTimeout(tId);tId=setTimeout(function(){PC.api('POST','videos/identidad/validar',i).then(pintarRevision,function(){})},250)}
+  f.addEventListener('input',revisarId);f.addEventListener('change',revisarId);
+  f.addEventListener('click',function(e){var b=e.target.closest('[data-paleta]');if(!b)return;
+    var p=k.paletas.filter(function(x){return x.id===b.dataset.paleta})[0];if(!p)return;
+    COLORES_ID.forEach(function(x){document.getElementById('iC_'+x[0]).value=p[x[0]].toLowerCase()});revisarId()});
+  $('#iRest').addEventListener('click',function(){if(!confirm('¿Restaurar colores, letra, cierre y textos del llamado originales?'))return;
+    guardarIdentidad(k.predeterminada)});
+  f.addEventListener('submit',function(e){e.preventDefault();guardarIdentidad(leerIdentidad())});
+  revisarId();
+}
+function guardarIdentidad(i){
+  PC.api('PUT','videos/identidad',i).then(function(r){st.estado.configuracion.identidad=r.identidad;
+    PC.toast(r.avisos&&r.avisos.length?'Identidad guardada (revisa las recomendaciones)':'Identidad guardada');pintar()},
+    function(e){if(e&&e.errores)pintarRevision(e);err(e)})}
 
 /* ---------------- catálogo ---------------- */
 function visibles(){

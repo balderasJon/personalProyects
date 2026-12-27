@@ -65,7 +65,7 @@ No hay campo de «destacado» en la BD y el esquema no se modifica: los destacad
 - Incluidos: `public/audio/*.wav`, **sintetizados por `scripts/generar-audio.mjs`** (código propio, sin muestras de terceros), por lo que se pueden usar comercialmente.
 - Se puede subir una pista propia desde la aplicación; se pide confirmar que tiene licencia de uso comercial.
 - Música y efectos se activan o desactivan en la configuración.
-- Fuentes: Luckiest Guy y Baloo 2 (paquetes `@fontsource`, licencia SIL OFL: uso comercial permitido), se incluyen localmente; el render no necesita internet.
+- Fuentes: Luckiest Guy y Baloo 2; para la identidad visual de los anuncios también Bebas Neue, Montserrat, Fredoka y Playfair Display. Todas son paquetes `@fontsource` con licencia SIL OFL 1.1 (uso comercial permitido) y se incluyen localmente: el render no necesita internet.
 
 ## Desarrollo
 

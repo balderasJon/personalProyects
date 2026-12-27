@@ -27,9 +27,9 @@ export const ProductShowcaseScene: React.FC<PropsEscena> = (p) => {
           </div>
         </div>
         <div style={{ minHeight: altoTexto * 0.6, marginTop: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, ...estiloTexto }}>
-          {escena.textoPrincipal && <TextoAnimado texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
+          {escena.textoPrincipal && <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
             ancho={a.ancho} tamMax={100} maxCar={18} inicio={6} />}
-          {escena.textoSecundario && <div style={{ ...textoSecundario(colores, 50), maxWidth: a.ancho }}>{escena.textoSecundario}</div>}
+          {escena.textoSecundario && <div style={{ ...textoSecundario(colores, 50, anuncio.identidad.tipografia), maxWidth: a.ancho }}>{escena.textoSecundario}</div>}
         </div>
       </AbsoluteFill>
     </Marco>

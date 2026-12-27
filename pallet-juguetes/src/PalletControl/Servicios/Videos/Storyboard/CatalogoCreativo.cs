@@ -22,6 +22,18 @@ public record Transicion(string Id, string Nombre, string Finalidad, decimal Dur
 public record PistaMusica(string Id, string Nombre, string Finalidad, int Bpm);
 
 /// <summary>Perfil creativo: preferencias que usa el motor creativo (no restringen al validador).</summary>
+/// <summary>
+/// Fuente incluida en video-promos (paquete @fontsource, licencia OFL). AnchoMayus y AnchoMixto: ancho promedio de un carácter
+/// entre el tamaño de letra, medido en Chromium con un texto en español en mayúsculas y en mayúsculas y minúsculas.
+/// </summary>
+public record FuenteCatalogo(string Familia, int Peso, decimal AnchoMayus, decimal AnchoMixto, string Paquete);
+
+/// <summary>Combinación de fuentes: llamativa (perfiles explosivo y divertido), sobria (cinemático y premium) y de lectura (textos secundarios, contacto).</summary>
+public record Tipografia(string Id, string Nombre, string Finalidad, FuenteCatalogo Llamativa, FuenteCatalogo Sobria, FuenteCatalogo Lectura);
+
+/// <summary>Paleta de partida para la identidad (el usuario puede cambiar cada color).</summary>
+public record Paleta(string Id, string Nombre, string Fondo, string Primario, string Secundario, string Acento, string Texto);
+
 public record PerfilCreativo(
     string Id, string Nombre, string Descripcion, string Musica, int Intensidad,
     string[] Transiciones, string[] Entradas, string[] Camaras, string[] Efectos, string[] AnimacionesTexto);
@@ -163,6 +175,42 @@ public static class CatalogoCreativo
             ["zoom_out", "estatica", "parallax"], ["brillo_barrido", "profundidad", "luces_bokeh", "vineta"], ["mascara", "aparecer"]),
     ];
 
+    // ---------------- identidad visual (Fase 5) ----------------
+
+    private static readonly FuenteCatalogo LuckiestGuy = new("Luckiest Guy", 400, 0.5m, 0.502m, "@fontsource/luckiest-guy");
+    private static readonly FuenteCatalogo Baloo2 = new("Baloo 2", 800, 0.527m, 0.459m, "@fontsource/baloo-2");
+    private static readonly FuenteCatalogo BebasNeue = new("Bebas Neue", 400, 0.34m, 0.34m, "@fontsource/bebas-neue");
+    private static readonly FuenteCatalogo Montserrat = new("Montserrat", 800, 0.64m, 0.539m, "@fontsource/montserrat");
+    private static readonly FuenteCatalogo Fredoka = new("Fredoka", 700, 0.541m, 0.455m, "@fontsource/fredoka");
+    private static readonly FuenteCatalogo Playfair = new("Playfair Display", 800, 0.595m, 0.468m, "@fontsource/playfair-display");
+
+    public static readonly Tipografia[] Tipografias =
+    [
+        new("jugueton", "Juguetona", "Letra de caricatura para los perfiles enérgicos y redondeada para los sobrios (la original).", LuckiestGuy, Baloo2, Baloo2),
+        new("redondeada", "Redondeada", "Suave y amigable; buena para público infantil.", Fredoka, Fredoka, Fredoka),
+        new("impacto", "Impacto", "Condensada tipo cartel, en mayúsculas; mucha presencia con textos cortos.", BebasNeue, BebasNeue, Montserrat),
+        new("moderna", "Moderna", "Geométrica y limpia.", Montserrat, Montserrat, Montserrat),
+        new("elegante", "Elegante", "Títulos con serifa clásica y textos geométricos.", Playfair, Playfair, Montserrat),
+    ];
+
+    public static readonly Paleta[] Paletas =
+    [
+        new("noche", "Noche (original)", "#06102E", "#16307A", "#E63946", "#FFD60A", "#FFFFFF"),
+        new("caramelo", "Caramelo", "#4A1035", "#8E1F5E", "#FF6B9A", "#FFD23F", "#FFFFFF"),
+        new("bosque", "Bosque", "#0B2E24", "#145A43", "#2EC4B6", "#F9C74F", "#FFFFFF"),
+        new("oro", "Negro y oro", "#111111", "#2A2A2A", "#8C6A2F", "#D4AF37", "#F5F0E6"),
+        new("claro", "Claro", "#FFF8EC", "#FFE1A8", "#FF7A59", "#C1121F", "#1E1B2E"),
+    ];
+
+    public static readonly ElementoCatalogo[] EstilosCierre =
+    [
+        new("logo_contactos", "Logo y contactos", "Logo, título y un panel con los contactos configurados (el original)."),
+        new("tarjeta", "Tarjeta", "Todo dentro de una tarjeta con el color principal: logo, nombre del negocio y contactos."),
+        new("minimalista", "Minimalista", "Logo y nombre del negocio con mucho aire; solo el contacto principal."),
+    ];
+
+    public static Tipografia? TipografiaPorId(string? id) => Tipografias.FirstOrDefault(t => t.Id == id);
+
     public static TipoEscena? TipoEscenaPorId(string? id) => TiposEscena.FirstOrDefault(t => t.Id == id);
     public static Transicion? TransicionPorId(string? id) => Transiciones.FirstOrDefault(t => t.Id == id);
     public static PerfilCreativo? PerfilPorId(string? id) => Perfiles.FirstOrDefault(p => p.Id == id);
@@ -175,5 +223,6 @@ public static class CatalogoCreativo
         tiposAnuncio = TiposAnuncio, tiposEscena = TiposEscena, entradas = Entradas, salidas = Salidas, camaras = Camaras,
         transiciones = Transiciones, efectos = Efectos, animacionesTexto = AnimacionesTexto, musica = Musica, sonidos = Sonidos,
         canalesCta = CanalesCta, perfiles = Perfiles,
+        tipografias = Tipografias, paletas = Paletas, estilosCierre = EstilosCierre,
     };
 }

@@ -2,9 +2,9 @@
  * Datos de la composición «Anuncio». Los arma el backend a partir de un storyboard ya validado:
  *   · storyboard: qué contar y cómo (solo ids del catálogo y textos cortos validados);
  *   · productos: datos reales de la BD (nombre, precio, fotos originales con URL temporal);
- *   · identidad: identidad visual configurable (nombre, logo, colores, contacto). Nada de marca va fijo en el código.
+ *   · identidad: identidad visual configurable (nombre, logo, colores, tipografía, cierre, contacto). Nada de marca va fijo en el código.
  */
-import type { StoryboardAnuncio } from '../storyboard/tipos';
+import type { EstiloCierreId, StoryboardAnuncio, TipografiaId } from '../storyboard/tipos';
 
 export type FotoAnuncio = { id: string; url: string };
 
@@ -38,6 +38,12 @@ export type IdentidadVisual = {
   nombre: string;
   logoUrl: string | null;
   colores: ColoresIdentidad;
+  /** Combinación de fuentes del catálogo. */
+  tipografia: TipografiaId;
+  /** Diseño de la escena de cierre de marca. */
+  estiloCierre: EstiloCierreId;
+  /** Logo pequeño en una esquina de las escenas intermedias (requiere logoUrl). */
+  logoEnEscenas: boolean;
   contacto: { telefono: string; whatsApp: string; facebook: string; instagram: string; tikTok: string };
 };
 

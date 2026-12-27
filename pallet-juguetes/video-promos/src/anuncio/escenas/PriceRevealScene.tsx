@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { FUENTE_TEXTO, formatoPesos } from '../../tema';
-import { contraste, estiloPerfil, textoSecundario } from '../estilo';
+import { formatoPesos } from '../../tema';
+import { contraste, estiloPerfil, textoSecundario, fuenteLectura } from '../estilo';
 import { FotoProducto } from '../FotoProducto';
 import { resorte } from '../movimiento';
 import { TextoAnimado } from '../TextoAnimado';
@@ -21,7 +21,7 @@ export const PriceRevealScene: React.FC<PropsEscena> = (p) => {
   const { escena, anuncio, fotoUrl, producto } = p;
   const colores = anuncio.identidad.colores;
   const perfil = anuncio.storyboard.perfil;
-  const est = estiloPerfil(perfil);
+  const est = estiloPerfil(perfil, anuncio.identidad.tipografia);
   const estiloFoto = useEntradaSalida(p);
   const camara = useCamara(p);
   if (!producto) return null;
@@ -47,10 +47,10 @@ export const PriceRevealScene: React.FC<PropsEscena> = (p) => {
             {fotoUrl && <FotoProducto url={fotoUrl} anchoMax={a.ancho * 0.8} altoMax={altoFoto * 0.92} perfil={perfil} colores={colores} />}
           </div>
         </div>
-        <div style={{ ...textoSecundario(colores, 48), maxWidth: a.ancho, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        <div style={{ ...textoSecundario(colores, 48, anuncio.identidad.tipografia), maxWidth: a.ancho, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {producto.nombre}
         </div>
-        {escena.textoPrincipal && <TextoAnimado texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
+        {escena.textoPrincipal && <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
           ancho={a.ancho} tamMax={84} maxCar={20} inicio={2} enfasis={false} />}
         <div style={{
           transform: `scale(${pop * latido}) rotate(${perfil === 'explosivo' || perfil === 'divertido' ? -3 : 0}deg)`,
@@ -62,10 +62,10 @@ export const PriceRevealScene: React.FC<PropsEscena> = (p) => {
             fontFamily: est.fuenteTitulo, fontWeight: est.pesoTitulo, fontSize: tam, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums',
             color: perfil === 'premium' ? colores.acento : tinta, minWidth: tam * final.length * 0.5, textAlign: 'center',
           }}>{texto}</span>
-          <span style={{ fontFamily: FUENTE_TEXTO, fontWeight: 800, fontSize: 40, color: perfil === 'premium' ? colores.texto : tinta }}>MXN</span>
+          <span style={{ ...fuenteLectura(anuncio.identidad.tipografia), fontSize: 40, color: perfil === 'premium' ? colores.texto : tinta }}>MXN</span>
         </div>
         {comparacion && (
-          <div style={{ ...textoSecundario(colores, 50), opacity: aparece, display: 'flex', gap: 16, alignItems: 'baseline' }}>
+          <div style={{ ...textoSecundario(colores, 50, anuncio.identidad.tipografia), opacity: aparece, display: 'flex', gap: 16, alignItems: 'baseline' }}>
             <span>{producto.tipoPrecioAnterior === 'tiendas' ? 'En tiendas' : 'Antes'}</span>
             <span style={{ position: 'relative' }}>
               {formatoPesos(producto.precioAnterior!)}

@@ -46,6 +46,7 @@ public class MotorCreativo(IModeloCreativo modelo, ILogger<MotorCreativo> log)
                 {
                     if (propuestas.Count >= Cantidad) break;
                     sb.Perfil = s.Perfil;
+                    AplicarIdentidad(sb, s);
                     if (s.MusicaPropia && sb.Musica is not null) sb.Musica.Pista = "propia";
                     var v = ValidadorStoryboard.Validar(sb, ctx);
                     if (v.Valido && !Repetida(v.Normalizado!, propuestas)) propuestas.Add(new(v.Normalizado!, "claude", v.Avisos));
@@ -174,6 +175,7 @@ public class MotorCreativo(IModeloCreativo modelo, ILogger<MotorCreativo> log)
           entre {CatalogoCreativo.DuracionMinTotal} y {CatalogoCreativo.DuracionMaxTotal} s. Cada transición debe durar como máximo la mitad
           de la escena más corta de las dos que une. Máximo {CatalogoCreativo.MaxEscenas} escenas.
         - Usa el canal de llamado solo si está en canalesConfigurados; si no hay ninguno usa «mensaje_directo».
+          El texto del llamado (cta.texto) lo reemplaza el sistema con el que configuró el negocio; escribe uno corto de todos modos.
         - No sobrecargues: 0 a 2 efectos por escena, con intención.
         """;
 
@@ -254,6 +256,17 @@ public class MotorCreativo(IModeloCreativo modelo, ILogger<MotorCreativo> log)
         var copia = JsonSerializer.Deserialize<StoryboardAnuncio>(JsonSerializer.Serialize(sb, Json), Json)!;
         copia.Escenas![indice] = escena;
         return copia;
+    }
+
+    /// <summary>
+    /// El texto del llamado lo define la identidad del negocio (no el modelo): se reemplaza el del canal elegido y, si el
+    /// usuario configuró un segundo renglón, también ese.
+    /// </summary>
+    private static void AplicarIdentidad(StoryboardAnuncio sb, SolicitudCreativa s)
+    {
+        if (s.Identidad is null || sb.Cta is null) return;
+        sb.Cta.Texto = s.Identidad.TextoCta(sb.Cta.Canal ?? "");
+        if (s.Identidad.CtaSecundario.Length > 0) sb.Cta.TextoSecundario = s.Identidad.CtaSecundario;
     }
 
     /// <summary>Dos propuestas con el mismo gancho se consideran repetidas.</summary>
