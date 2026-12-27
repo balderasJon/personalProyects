@@ -34,7 +34,7 @@ Fecha: 2026-12-27 · Rama `claude/awesome-goldberg-27wexs` · Base del proyecto:
 | 5 · Identidad visual | Colores con revisión de contraste, 5 tipografías, 3 cierres, logo y textos del llamado | `d672a14` |
 | 6 · Previsualización | Editor con vista previa en el navegador, sin render | `871416c` |
 | 7 · Calidad, renderizado y exportación | 7 revisiones, MP4 1080 × 1920 30 FPS H.264/AAC y verificación del archivo terminado | `005d5b3` |
-| 8 · Implementación y pruebas | Ritmo musical, existencias en una consulta, prueba de humo de Remotion y esta entrega | (este commit) |
+| 8 · Implementación y pruebas | Ritmo musical, existencias en una consulta, prueba de humo de Remotion y esta entrega | `d50de55` |
 
 Los 12 problemas del diagnóstico quedaron atendidos. P9 («un solo diseño para los 5 formatos») no era un defecto: cada formato conserva su zona segura.
 
