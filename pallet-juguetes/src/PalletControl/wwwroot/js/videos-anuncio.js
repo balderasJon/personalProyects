@@ -97,8 +97,10 @@ function tipo(id){return porId(A.cat.tiposEscena,id)}
 function nombre(lista,id){var x=porId(lista,id);return x?x.nombre:id}
 function opciones(lista,actual){return lista.map(function(x){return opt(x.id,x.nombre,x.id===actual,x.finalidad)}).join('')}
 /* Segundo en que la escena ya se ve completa (después de la transición de entrada). */
-function verEscena(i){var e=A.sb.escenas[i];return inicioEscena(i)+Math.min((+e.duracionSeg||1)*0.45,1.2)}
-function inicioEscena(i){var t=0;for(var j=0;j<i;j++){var e=A.sb.escenas[j],tr=porId(A.cat.transiciones,e.transicion);t+=(+e.duracionSeg||0)-(tr?tr.duracionSeg:0)}return t}
+function verEscena(i){var e=escenasDibujadas()[i];return inicioEscena(i)+Math.min((+e.duracionSeg||1)*0.45,1.2)}
+// Con los tiempos que dibuja el reproductor (alineados al ritmo de la música en el servidor) si corresponden a este storyboard.
+function escenasDibujadas(){var p=A.props&&A.props.storyboard;return p&&p.escenas.length===A.sb.escenas.length?p.escenas:A.sb.escenas}
+function inicioEscena(i){var t=0,l=escenasDibujadas();for(var j=0;j<i;j++){var e=l[j],tr=porId(A.cat.transiciones,e.transicion);t+=(+e.duracionSeg||0)-(tr?tr.duracionSeg:0)}return t}
 
 function pintarEditor(){
   var el=$('#anEditor');if(!el)return;

@@ -22,12 +22,13 @@ public class CatalogoVideo(AppDbContext db, FotosVideo fotos, ILogger<CatalogoVi
         var imagenes = (await db.Imagenes.AsNoTracking().ToListAsync(ct)).ToLookup(i => i.ProductoId);
         var promociones = await PromocionesAsync(cfg.PlataformaPrecios, ct);
         var destacados = cfg.Destacados.ToHashSet();
+        var existencias = await Ventas.DisponibleVentaPorProductoAsync(db, productos.Select(p => p.Id).ToList()); // una sola consulta, no una por juguete
 
         var lista = new List<ProductoVideo>(productos.Count);
         foreach (var p in productos)
         {
             var (principal, adicionales) = fotos.Resolver(imagenes[p.Id]);
-            var disponibles = await Ventas.DisponibleVentaAsync(db, p.Id);
+            var disponibles = existencias.GetValueOrDefault(p.Id);
             var motivos = new List<string>();
             if (p.EstadoComercial == "retirado") motivos.Add(MotivosExclusion.Retirado);
             if (p.PrecioObjetivo <= 0) motivos.Add(MotivosExclusion.SinPrecio);

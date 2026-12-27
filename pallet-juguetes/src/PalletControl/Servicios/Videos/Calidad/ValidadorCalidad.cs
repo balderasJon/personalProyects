@@ -161,7 +161,11 @@ public static class ValidadorCalidad
         if (!conMusica && !cfg.Efectos) { estado = Aviso; d.Add("El anuncio no lleva música ni efectos: se exporta con audio en silencio."); }
         if (conMusica && (sb.Musica?.Volumen ?? 0) <= 0) { estado = Aviso; d.Add("La música tiene volumen 0."); }
         if (conMusica && pista == "propia" && rutaMusica is null) { estado = Aviso; d.Add("La música propia ya no está disponible: se usa la pista del perfil."); }
-        const string resumen = "Música y efectos se colocan por cuadro (30 por segundo) en el inicio de cada escena; al exportar se comprueba que audio y video duren lo mismo.";
+        var resumen = "Música y efectos se colocan por cuadro (30 por segundo) en el inicio de cada escena; al exportar se comprueba que audio y video duren lo mismo.";
+        if (conMusica && pista != "propia" && Anuncio.RitmoMusical.Alinear(sb) is { Bpm: { } bpm } ritmo)
+            resumen += $" Los cambios de escena caen en el pulso de la música ({bpm} BPM): {ritmo.Alineados} de {ritmo.Puntos}.";
+        else if (conMusica && pista == "propia")
+            resumen += " Con música propia no se conoce el tempo, así que los cambios de escena no se ajustan al pulso.";
         return new("audio", "Sincronización audiovisual", estado, resumen, d);
     }
 

@@ -706,3 +706,86 @@ del archivo con código propio (`InspectorImagen`, JPG, PNG, GIF y WEBP), sin li
   - exportar: video, descarga y «Archivo verificado 1080×1920, 30 FPS, H.264 yuv420p, BT709, audio AAC 48 kHz»;
   - vista previa en video: 540 × 960 verificada;
   - el historial muestra «Anuncio publicitario · …» con la marca «Verificado».
+
+# Fase 8 · Implementación: cierre de pendientes y entrega
+
+La Fase 8 pide implementar en orden: diagnóstico, arquitectura, catálogo de escenas, motor creativo, composición
+audiovisual, previsualización, renderizado, exportación y pruebas. Los pasos 1 a 8 se entregaron en las Fases 1 a 7.
+En esta fase se revisaron los 12 problemas del diagnóstico (doc 06) contra el código. Quedaban abiertos tres, que ya se cerraron:
+
+| Problema del diagnóstico | Estado antes | Qué se hizo |
+|---|---|---|
+| P8 · Audio sin sincronía con el ritmo | El catálogo guardaba el tempo de cada pista, pero ningún código lo usaba | **Rejilla rítmica** (`RitmoMusical`) |
+| P11 · Sin pruebas del lado de Remotion | Solo revisión de tipos | **Prueba de humo** con render real (`npm run prueba`) |
+| P12 · Consulta N+1 de existencias | 4 consultas por juguete cada vez que el editor revisa el anuncio | **2 consultas en total** (`Ventas.DisponibleVentaPorProductoAsync`) |
+
+## Rejilla rítmica
+
+`Servicios/Videos/Anuncio/RitmoMusical.cs`, aplicada en `ArmadorAnuncio`. Así la usan por igual la vista previa y el MP4.
+
+- Ajusta la duración de cada escena unos cuadros para que **cada cambio de escena y el final del anuncio caigan en un tiempo** de la música.
+- El cambio de escena es el inicio de la transición, donde suena el «whoosh».
+- Elige el tiempo más cercano (como máximo medio tiempo: 0.23 s a 128 BPM). Si ese no cabe en la duración mínima o máxima de la escena, elige el siguiente (como máximo un tiempo).
+- Respeta todas las reglas del validador (duraciones por tipo, transiciones, duración total). El resultado se vuelve a validar en las pruebas.
+- **El storyboard del usuario no cambia:** el editor sigue mostrando lo que escribió y el ajuste solo se aplica al dibujar. «Ver esta escena» usa los tiempos ajustados.
+- Solo con las pistas incluidas, cuyo tempo se conoce y cuyo primer tiempo está en el segundo 0 (las genera `generar-audio.mjs`). Con música propia o sin música no se ajusta nada, y la revisión de calidad lo indica.
+- La revisión «Sincronización audiovisual» informa cuántos puntos quedaron en el pulso, por ejemplo «128 BPM: 6 de 6».
+
+**Medición en un MP4 real** (perfil explosivo, pista enérgica de 128 BPM, 14.53 s):
+
+| Medida | Resultado |
+|---|---|
+| Golpes de bombo detectados en el audio del MP4 | 61; mediana de desfase contra la rejilla de 128 BPM desde 0 s: 2.5 ms (algunos picos son efectos de sonido, no bombo) |
+| Distancia de cada cambio de escena al golpe de bombo medido más cercano | 10.0, 6.7, 6.7, 16.7 y 6.7 ms (un cuadro de video dura 33.3 ms) |
+| Final del anuncio | 14.533 s = 31.00 tiempos |
+| Corte seco del gancho medido en la imagen | cuadro 42 = 1.400 s, igual que las props |
+
+En las propuestas del motor por reglas (4 perfiles × 2 tipos × 3 duraciones × 3 variantes = 72 anuncios, 540 puntos),
+el 100 % de los puntos queda en el pulso y todos los anuncios ajustados siguen siendo válidos.
+
+## Existencias en una sola consulta
+
+**Antes:** `CatalogoVideo` llamaba a `Ventas.DisponibleVentaAsync` por cada juguete: 4 consultas por juguete (lotes, detalles de venta, ventas y pallets). El editor consulta el catálogo con cada edición.
+
+**Ahora:** `Ventas.DisponibleVentaPorProductoAsync` hace 2 consultas para todos los juguetes:
+- las piezas vendidas por lote, agrupadas en la base de datos y sin contar ventas canceladas;
+- los lotes vendibles.
+
+La regla es la misma que la de venta: se suman las piezas de los lotes vendibles menos las vendidas, sin negativos. Si el contexto tuviera cambios sin guardar, se usa la regla anterior, juguete por juguete. La prueba `Existencias_EnUnaConsulta_IgualesALaReglaDeVenta` compara las dos reglas en 5 casos: sin movimientos, venta entregada, devolución dañada a un lote no vendible, cancelación y apartado.
+
+## Prueba de humo de Remotion
+
+`video-promos/scripts/prueba-humo.mjs` (`npm run prueba`, alrededor de 1 minuto). No necesita la aplicación, la base de datos ni internet:
+
+1. Genera una foto de control (PNG de 1200 × 800 creado en el propio script) y renderiza con `render.mjs` un anuncio de 5 escenas a media resolución.
+2. Comprueba 540 × 960, 30 FPS, H.264 yuv420p, BT.709, duración, audio AAC y sincronía.
+3. Repite con un texto ilegible: el render debe negarse con el motivo.
+
+Resultado en este equipo: las 9 comprobaciones correctas. Diferencia entre audio y video: 0.001 s.
+
+## Dependencias
+
+**Ninguna nueva.** El PNG de control se genera con `zlib` de Node y la medición usa el `ffprobe` de `@remotion/cli`.
+
+## Archivos de la Fase 8
+
+- **Nuevos:**
+  - `Servicios/Videos/Anuncio/RitmoMusical.cs`;
+  - `video-promos/scripts/prueba-humo.mjs`;
+  - `tests/.../Unitarias/RitmoMusicalTests.cs`;
+  - `tests/.../Integracion/Fase8Tests.cs`;
+  - `docs/08-videos-entrega.md`;
+  - `docs/img/videos-antes-despues.jpg`.
+- **Modificados:**
+  - `ArmadorAnuncio.cs` (aplica el ritmo);
+  - `AnuncioApi.cs` (duración registrada ya ajustada);
+  - `ValidadorCalidad.cs` (informa el ritmo);
+  - `Ventas.cs` y `CatalogoVideo.cs` (existencias en una consulta);
+  - `videos-anuncio.js` («Ver esta escena» con los tiempos dibujados);
+  - `video-promos/package.json` (script `prueba`).
+
+## Pruebas de la Fase 8
+
+- **`dotnet test`: 189/189** (4 nuevas: 3 de ritmo y 1 de existencias).
+- **`npm run prueba`**: correcta (render real y rechazo del texto ilegible).
+- **Render real desde la aplicación**: anuncio explosivo con la pista de 128 BPM, verificado (1080 × 1920, diferencia de audio 0.016 s) y medido (tabla anterior).

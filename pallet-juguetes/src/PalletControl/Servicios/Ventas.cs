@@ -69,6 +69,32 @@ public static class Ventas
     public static async Task<int> DisponibleVentaAsync(AppDbContext db, string productoId) =>
         (await ExistenciasAsync(db, productoId)).Where(x => x.Lote.Comercializable).Sum(x => Math.Max(0, x.Disponibles));
 
+    /// <summary>
+    /// Piezas vendibles de TODOS los productos en 2 consultas (misma regla que <see cref="DisponibleVentaAsync"/>).
+    /// Para consultas de solo lectura (catálogo de videos): si el contexto tiene cambios sin guardar, se usa la regla por producto.
+    /// </summary>
+    public static async Task<Dictionary<string, int>> DisponibleVentaPorProductoAsync(AppDbContext db, IReadOnlyCollection<string> productoIds)
+    {
+        var r = new Dictionary<string, int>();
+        if (db.ChangeTracker.HasChanges())
+        {
+            foreach (var id in productoIds) r[id] = await DisponibleVentaAsync(db, id);
+            return r;
+        }
+        var vendidas = await (from d in db.VentaDetalles
+                              join v in db.Ventas on d.VentaId equals v.Id
+                              where v.Estado != "cancelado"
+                              group d by d.LoteId into g
+                              select new { Lote = g.Key, N = g.Sum(x => x.Cantidad - x.Devueltas) })
+            .ToDictionaryAsync(x => x.Lote, x => x.N);
+        var lotes = await db.Lotes.AsNoTracking().Where(l => l.Comercializable)
+            .Select(l => new { l.Id, l.ProductoId, l.Cantidad }).ToListAsync();
+        foreach (var id in productoIds) r[id] = 0;
+        foreach (var l in lotes)
+            if (r.ContainsKey(l.ProductoId)) r[l.ProductoId] += Math.Max(0, l.Cantidad - vendidas.GetValueOrDefault(l.Id));
+        return r;
+    }
+
     /// <summary>Ningún lote puede quedar con menos piezas que las ya vendidas de él.</summary>
     public static async Task ValidarLotesAsync(AppDbContext db, string productoId)
     {

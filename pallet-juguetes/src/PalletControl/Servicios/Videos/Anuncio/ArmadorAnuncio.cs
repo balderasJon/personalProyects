@@ -41,7 +41,9 @@ public static class ArmadorAnuncio
         if (storyboard.Musica is { Pista: "propia" } m && musica is null)
             m.Pista = CatalogoCreativo.PerfilPorId(storyboard.Perfil)?.Musica ?? "ninguna";
         if (!cfg.Musica && storyboard.Musica is not null) storyboard.Musica.Pista = "ninguna";
-        return new PropsAnuncio(formato.Id, formato.ZonaSuperior, formato.ZonaInferior, storyboard, lista,
+        // Fase 8: los cambios de escena caen en el pulso de la pista (misma copia para la vista previa y el MP4).
+        var ritmo = RitmoMusical.Alinear(storyboard);
+        return new PropsAnuncio(formato.Id, formato.ZonaSuperior, formato.ZonaInferior, ritmo.Storyboard, lista,
             PropsIdentidad.Crear(cfg, logoUrl), new AudioAnuncio(musica, cfg.Efectos));
     }
 

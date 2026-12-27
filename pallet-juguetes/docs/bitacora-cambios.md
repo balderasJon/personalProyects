@@ -2,6 +2,17 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: ritmo musical, existencias en una consulta y entrega (Fase 8)
+
+**Agregado**:
+- Los cambios de escena y el final del anuncio caen en el pulso de la música (pistas incluidas). El storyboard del usuario no cambia; el ajuste solo se aplica al dibujar.
+- Prueba de humo del generador: `npm run prueba` renderiza un anuncio real y comprueba el formato.
+- Documento de entrega `docs/08-videos-entrega.md`.
+
+**Mejorado**: el catálogo de videos calcula las existencias de todos los juguetes en 2 consultas, en lugar de 4 por juguete, con la misma regla de venta.
+
+**Dependencias**: ninguna nueva. **Impacto en datos**: ninguno.
+
 ## 2026-12-27 · Videos: calidad, validaciones y exportación MP4 del anuncio (Fase 7)
 
 **Agregado**:

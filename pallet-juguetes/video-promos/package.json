@@ -9,6 +9,7 @@
     "audio": "node scripts/generar-audio.mjs",
     "render": "node scripts/render.mjs",
     "typecheck": "tsc --noEmit",
+    "prueba": "node scripts/prueba-humo.mjs",
     "postinstall": "node scripts/generar-audio.mjs && node scripts/construir-reproductor.mjs",
     "reproductor": "node scripts/construir-reproductor.mjs"
   },

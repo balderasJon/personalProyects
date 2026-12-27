@@ -83,7 +83,7 @@ public static class AnuncioApi
                 Titulo = sb.Titulo,
                 Formato = p.Formato.Id,
                 VistaPrevia = i.VistaPrevia,
-                DuracionSeg = sb.DuracionSeg,
+                DuracionSeg = props.Storyboard.DuracionSeg, // ya alineada al ritmo de la música
                 Productos = props.Productos.Select(x => new ProductoRegistro(x.Id, x.Nombre, x.Precio)).ToList(),
                 Calidad = [.. p.Calidad.Revisiones],
             };
