@@ -2,6 +2,20 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: escenas, efectos y audio del anuncio (Fase 3)
+
+**Agregado** (el video actual no cambia):
+- Composición «Anuncio» en `video-promos/src/anuncio/` que dibuja un storyboard validado.
+- 6 escenas (gancho, exhibición, detalle, revelado de precio, llamado a la acción, cierre de marca).
+- 12 efectos, 6 movimientos de cámara, 6 entradas, 5 salidas, 5 animaciones de texto y 7 transiciones.
+- Estilo propio para cada uno de los 4 perfiles. Colores tomados de la identidad, sin marca fija.
+- Fotos a su proporción real, sin deformar ni recortar.
+- Audio: 4 pistas (una por perfil) y 3 efectos de sonido nuevos, sintetizados en `generar-audio.mjs`. Los sonidos se sincronizan con las animaciones.
+
+**Cambiado**: `@remotion/shapes` deja de declararse; no se usaba.
+
+**Impacto en datos**: ninguno. **Documentación**: `docs/07-videos-arquitectura.md` (sección Fase 3).
+
 ## 2026-12-27 · Videos: contrato del storyboard de anuncios (Fase 2)
 
 **Agregado** (base de la evolución a anuncios publicitarios; el video actual no cambia):

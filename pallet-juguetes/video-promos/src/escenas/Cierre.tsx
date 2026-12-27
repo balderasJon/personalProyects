@@ -4,7 +4,7 @@ import { Destello, Explosion, Fondo, Rayos } from '../componentes/Graficos';
 import { COLORES, FUENTE_TEXTO, FUENTE_TITULO, renglonesAjustados, sombraTexto } from '../tema';
 import type { PropsVideo } from '../tipos';
 
-const Icono: React.FC<{ tipo: 'telefono' | 'whatsapp' | 'facebook' | 'instagram' | 'tiktok' }> = ({ tipo }) => {
+export const Icono: React.FC<{ tipo: 'telefono' | 'whatsapp' | 'facebook' | 'instagram' | 'tiktok' }> = ({ tipo }) => {
   const fondo = { telefono: COLORES.naranja, whatsapp: '#25D366', facebook: '#1877F2', instagram: '#E1306C', tiktok: '#111111' }[tipo];
   return (
     <svg width={64} height={64} viewBox="0 0 64 64" style={{ flex: 'none' }}>

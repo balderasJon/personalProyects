@@ -2,6 +2,9 @@
 //   public/audio/musica.wav  · pista alegre de 16 s a 120 BPM que se repite en bucle
 //   public/audio/whoosh.wav  · transición      public/audio/pop.wav     · aparición del precio
 //   public/audio/destello.wav · brillo intro   public/audio/tada.wav    · cierre
+//   public/audio/impacto.wav · golpe grave     public/audio/clic.wav    · botón      public/audio/subida.wav · tensión
+//   public/audio/musica-<pista>.wav · una pista por perfil del anuncio: energica (128 BPM), cinematica (90),
+//     alegre (120, la misma de musica.wav) y elegante (100). Las usa la composición «Anuncio».
 // Al ser audio generado aquí mismo, se puede usar con fines comerciales sin licencias externas.
 // Se ejecuta solo con `npm install` (postinstall) o con `npm run audio`.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -115,6 +118,81 @@ function sumar(buf, inicio, dur, f, bucle = false) {
     }
   }
   wav('musica.wav', m);
+  wav('musica-alegre.wav', m);
 }
+
+{
+  // impacto: golpe grave con cola de ruido
+  const d = new Float32Array(Math.round(0.7 * SR)); let prev = 0;
+  for (let i = 0; i < d.length; i++) {
+    const t = i / SR, r = ruido(), hp = r - prev; prev = r;
+    d[i] = Math.sin(2 * Math.PI * (38 * t + (110 / 14) * (1 - Math.exp(-t * 14)))) * Math.exp(-t * 6) + hp * 0.25 * Math.exp(-t * 30);
+  }
+  wav('impacto.wav', d);
+}
+{
+  // clic: transitorio corto y brillante
+  const d = new Float32Array(Math.round(0.08 * SR));
+  for (let i = 0; i < d.length; i++) { const t = i / SR; d[i] = (Math.sin(2 * Math.PI * 2400 * t) * 0.6 + ruido() * 0.4) * Math.exp(-t * 120); }
+  wav('clic.wav', d);
+}
+{
+  // subida: barrido ascendente con ruido que crece (tensión antes de un revelado)
+  const dur = 0.8, d = new Float32Array(Math.round(dur * SR)); let fase = 0, y = 0;
+  for (let i = 0; i < d.length; i++) {
+    const t = i / SR, k = t / dur; fase += 2 * Math.PI * (200 * Math.pow(6, k)) / SR; y += (0.05 + 0.3 * k) * (ruido() - y);
+    d[i] = (Math.sin(fase) * 0.5 + y * 0.6) * k * k * Math.min(1, (dur - t) * 60);
+  }
+  wav('subida.wav', d);
+}
+
+// ---------------- Pistas por perfil ----------------
+/** Pista en bucle de 8 compases: bombo, caja, platillo, bajo, acordes y arpegio según el estilo. */
+function pista(nombre, { bpm, acordes, bombo, caja, hat, bajo, acorde, arpegio, pad }) {
+  const beat = 60 / bpm, compases = 8, m = new Float32Array(Math.round(compases * 4 * beat * SR));
+  const ruidoAgudo = (g, dec) => { let prev = 0; return (t) => { const r = ruido(); const v = r - prev; prev = r; return v * Math.exp(-t * dec) * g; }; };
+  for (let c = 0; c < compases; c++) {
+    const [raizN, ...tonos] = acordes[c % acordes.length];
+    const t0 = c * 4 * beat;
+    if (pad) sumar(m, t0, 4 * beat, (t) => tonos.reduce((a, n) => a + Math.sin(2 * Math.PI * nota(n) * t) + 0.3 * Math.sin(2 * Math.PI * nota(n) * 2.003 * t), 0)
+      * pad * Math.min(1, t / (1.2 * beat)) * Math.min(1, (4 * beat - t) / (0.6 * beat)), true);
+    for (let b = 0; b < 4; b++) {
+      const tb = t0 + b * beat;
+      if (bombo.includes(b)) sumar(m, tb, 0.4, (t) => Math.sin(2 * Math.PI * (42 * t + (80 / 16) * (1 - Math.exp(-t * 16)))) * Math.exp(-t * 6.5) * 0.9, true);
+      if (caja && caja.pos.includes(b)) sumar(m, tb, 0.25, ruidoAgudo(caja.g, caja.dec), true);
+      if (hat) for (let s = 0; s < 4; s++) if (hat.pasos.includes(s)) sumar(m, tb + s * beat / 4, 0.06, ruidoAgudo(hat.g * (s === 2 ? 1 : 0.5), 80), true);
+      if (bajo) for (let e = 0; e < bajo.notas; e++) {
+        const f = nota(raizN + (bajo.octava && e % 2 ? 12 : 0)), dur = beat / bajo.notas;
+        sumar(m, tb + e * dur, dur, (t) => { let v = 0; for (let h = 1; h <= 5; h++) v += Math.sin(2 * Math.PI * f * h * t) / (h * h); return v * bajo.g * Math.exp(-t * 4) * Math.min(1, t * 300); }, true);
+      }
+      if (acorde && acorde.pos.includes(b)) sumar(m, tb + (acorde.contra ? beat / 2 : 0), acorde.dur * beat, (t) => tonos.reduce((a, n) => {
+        const f = nota(n); return a + Math.sin(2 * Math.PI * f * t) + Math.sin(4 * Math.PI * f * t) * 0.15;
+      }, 0) * acorde.g * Math.exp(-t * acorde.dec) * Math.min(1, t * 150), true);
+    }
+    if (arpegio) for (let s = 0; s < 4 * arpegio.porTiempo; s++) {
+      const n = tonos[arpegio.patron[s % arpegio.patron.length]] + 12;
+      sumar(m, t0 + s * beat / arpegio.porTiempo, 0.3, (t) => Math.sin(2 * Math.PI * nota(n) * t) * Math.exp(-t * arpegio.dec) * arpegio.g, true);
+    }
+  }
+  wav(nombre, m);
+}
+// Enérgica: La menor – Fa – Do – Sol, bombo en los cuatro tiempos, arpegio rápido.
+pista('musica-energica.wav', {
+  bpm: 128, acordes: [[45, 64, 69, 72], [41, 65, 69, 72], [48, 64, 67, 72], [43, 62, 67, 71]], bombo: [0, 1, 2, 3],
+  caja: { pos: [1, 3], g: 0.45, dec: 18 }, hat: { pasos: [0, 1, 2, 3], g: 0.2 }, bajo: { notas: 4, octava: true, g: 0.24 },
+  acorde: { pos: [0, 1, 2, 3], contra: true, dur: 0.4, g: 0.06, dec: 14 }, arpegio: { porTiempo: 4, patron: [0, 1, 2, 1], g: 0.055, dec: 20 },
+});
+// Cinemática: Re menor – Si bemol – Fa – Do, colchón sostenido, golpes graves en 1 y 3, pulso de corcheas.
+pista('musica-cinematica.wav', {
+  bpm: 90, acordes: [[38, 62, 65, 69], [34, 62, 65, 70], [41, 60, 65, 69], [36, 60, 64, 67]], bombo: [0, 2],
+  caja: { pos: [3], g: 0.18, dec: 9 }, hat: null, bajo: { notas: 2, octava: false, g: 0.2 },
+  acorde: null, arpegio: { porTiempo: 2, patron: [0, 2, 1, 2], g: 0.045, dec: 6 }, pad: 0.03,
+});
+// Elegante: Fa maj7 – Mi m7 – Re m7 – Do maj7, piano eléctrico suave, golpe de aro en 2 y 4.
+pista('musica-elegante.wav', {
+  bpm: 100, acordes: [[41, 64, 65, 69, 72], [40, 62, 64, 67, 71], [38, 60, 62, 65, 69], [36, 59, 60, 64, 67]], bombo: [0, 2],
+  caja: { pos: [1, 3], g: 0.12, dec: 45 }, hat: { pasos: [2], g: 0.12 }, bajo: { notas: 1, octava: false, g: 0.22 },
+  acorde: { pos: [0, 2], contra: false, dur: 1.8, g: 0.05, dec: 2.2 }, arpegio: null, pad: 0.012,
+});
 
 if (existsSync(path.join(dir, 'musica.wav'))) process.stdout.write(`Audio generado en ${dir}\n`);

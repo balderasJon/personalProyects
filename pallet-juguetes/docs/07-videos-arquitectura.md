@@ -167,3 +167,62 @@ No se instaló nada en esta fase.
 | `tests/.../Integracion/StoryboardApiTests.cs` | Endpoints con un producto y foto reales |
 
 **Resultado: 126/126 pruebas aprobadas** con .NET 8. `tsc --noEmit` sin errores. El video actual no cambia.
+
+---
+
+# Fase 3 · Catálogo de escenas, efectos y audio (Remotion)
+
+Fecha: 2026-12-27. Nueva composición **«Anuncio»**: dibuja un storyboard validado. El video actual (composiciones por red social) **no cambia**.
+
+## Escenas (`video-promos/src/anuncio/escenas/`)
+
+| Tipo en el storyboard | Componente | Qué muestra |
+|---|---|---|
+| `hook` | HookScene | Frase grande (hasta 160 px) para detener el scroll. Si trae foto, muestra un adelanto del producto |
+| `exhibicion` | ProductShowcaseScene | Foto original como protagonista y texto principal debajo, juntos y centrados en la zona segura |
+| `detalle` | ProductDetailScene | Foto con movimiento de cámara, categoría real (de la BD) y panel con la característica |
+| `precio` | PriceRevealScene | Precio **de la BD**: sube contando hasta el valor exacto. Precio de comparación tachado solo si existe en la BD. Sin porcentajes |
+| `llamado` | CallToActionScene | Llamado a la acción y botón con el canal configurado (WhatsApp o teléfono) y su número |
+| `cierre_marca` | BrandOutroScene | Logo, nombre y contactos **solo si están configurados**. Si no, cierra con el llamado. Oscurecimiento final suave, sin corte brusco |
+
+Todas comparten `Marco.tsx`, que dibuja por capas: fondo del perfil → foto desenfocada → efectos de fondo → contenido (dentro de la zona segura) → efectos de frente.
+
+## Motion Graphics
+
+| Grupo | Implementación | Identificadores |
+|---|---|---|
+| Efectos (12) | `efectos.tsx` | Fondo: `fondo_dinamico`, `luces_bokeh`, `profundidad`, `rayos`, `explosion_comic`, `lineas_velocidad`.<br>Frente: `destellos`, `particulas`, `confeti`, `brillo_barrido`, `anillo_pulso`, `vineta` |
+| Cámara | `movimiento.ts` | `zoom_in`, `zoom_out`, `paneo_horizontal`, `paneo_vertical`, `parallax` (la foto y su fondo se mueven en sentidos opuestos), `estatica` |
+| Entradas y salidas | `movimiento.ts` | Las 6 entradas y 5 salidas del catálogo. Los resortes dependen del perfil: el premium es sereno, el explosivo rebota |
+| Texto | `TextoAnimado.tsx` | `palabra_a_palabra`, `rebote`, `mascara`, `maquina`, `aparecer`. El tamaño se ajusta para que cada renglón quepa en el ancho |
+| Transiciones | `transiciones.tsx` | `fundido`, `deslizar`, `barrido` y `circular` con `@remotion/transitions` (ya instalado). `zoom` y `destello` son propias, en CSS (sin shaders), para que rendericen igual en cualquier equipo. `corte` no lleva transición |
+| Estilo por perfil | `estilo.ts` + `FondoEscena` | Tipografía, mayúsculas, sombras, radios, bordes de foto y fondo propio para cada uno de los 4 perfiles |
+
+**Fotografías** (`FotoProducto.tsx`): se mide el tamaño real de la imagen antes de dibujarla y se calcula el tamaño que respeta su proporción. No se estira ni se recorta. La ampliación máxima es 2.5×, para no pixelar fotos pequeñas.
+
+**Identidad**: todos los colores salen de `identidad.colores` (fondo, primario, secundario, acento, texto). El código no tiene nombres comerciales. Si no hay identidad configurada, se usan colores neutros.
+
+## Audio
+
+- Nuevas pistas `musica-energica` (128 BPM), `musica-cinematica` (90), `musica-alegre` (120) y `musica-elegante` (100), además de la pista propia del usuario.
+- Nuevos efectos de sonido: `impacto`, `clic` y `subida`.
+- Todo se sintetiza en `generar-audio.mjs` con código propio, sin muestras de terceros, en unos 2 s durante `npm install`.
+- Cada sonido suena en el momento de su animación. Por ejemplo, el «pop» coincide con el cuadro en que termina de revelarse el precio y la «subida» termina justo antes.
+- La música entra y sale con fundido.
+
+## Dependencias
+
+- No se agregó ninguna.
+- Se quitó `@remotion/shapes` de las dependencias declaradas porque el código no la usa. Sigue instalándose como dependencia interna de Remotion Studio, así que `npm ci` funciona igual. Verificado con `npm ci --dry-run`.
+
+## Pruebas de la Fase 3
+
+| Prueba | Resultado |
+|---|---|
+| `tsc --noEmit` | Sin errores. Los mapas escena→componente y efecto→componente son `Record` sobre los tipos del catálogo, así que si falta uno, el proyecto no compila |
+| Render perfil explosivo (6 escenas, 1 producto) | MP4 H.264 1080×1920, 30 FPS, AAC; 11.54 s; ~48 s de render en el contenedor de pruebas (4 núcleos) |
+| Render premium, cinemático y divertido (carrusel e individual) | Correctos. Fotos vertical (800×1000), horizontal (1200×700) y cuadrada (900×900) sin deformación |
+| Revisión cuadro por cuadro (hojas de contacto) | Textos dentro de la zona segura. Se corrigieron dos detalles: la máscara cortaba los acentos y sobraba espacio entre la foto horizontal y su texto |
+| Pruebas .NET | Sin cambios en C#; siguen pasando todas |
+
+**Pendiente por fase:** conectar la composición con el backend (render de un storyboard desde la aplicación) en las Fases 7 y 8, la identidad visual configurable en la Fase 5 y el editor con vista previa en la Fase 6.
