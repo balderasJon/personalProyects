@@ -12,6 +12,8 @@ public static class Modalidades
     public const string Seleccion = "seleccion";
     public const string Ofertas = "ofertas";
     public const string Novedades = "novedades";
+    /// <summary>Anuncio publicitario por escenas (editor de la Fase 6). No es una modalidad de selección del carrusel.</summary>
+    public const string Anuncio = "anuncio";
     public static readonly string[] Todas = [General, Categoria, Seleccion, Ofertas, Novedades];
 
     public static string Nombre(string m) => m switch
@@ -21,6 +23,7 @@ public static class Modalidades
         Seleccion => "Productos seleccionados",
         Ofertas => "Video de ofertas",
         Novedades => "Video de novedades",
+        Anuncio => "Anuncio publicitario",
         _ => m,
     };
 }
@@ -151,6 +154,10 @@ public class RegistroVideo
     public long Bytes { get; set; }
     public decimal DuracionSeg { get; set; }
     public List<ProductoRegistro> Productos { get; set; } = [];
+    /// <summary>Título del anuncio publicitario (solo modalidad «anuncio»).</summary>
+    public string? Titulo { get; set; }
+    /// <summary>Revisiones de calidad (Fase 7): las previas a exportar y la verificación del archivo terminado.</summary>
+    public List<Calidad.RevisionCalidad>? Calidad { get; set; }
 }
 
 public record ProductoRegistro(string Id, string Nombre, decimal Precio);

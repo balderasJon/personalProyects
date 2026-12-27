@@ -5,6 +5,7 @@ import { contraste, estiloPerfil, textoSecundario, fuenteLectura } from '../esti
 import { resorte } from '../movimiento';
 import { TextoAnimado } from '../TextoAnimado';
 import { Marco, useArea, useEntradaSalida, type PropsEscena } from './Marco';
+import { medidaTexto } from '../medidas';
 
 /** Llamado a la acción: qué hacer ahora y por dónde (solo canales configurados en la identidad). */
 export const CallToActionScene: React.FC<PropsEscena> = (p) => {
@@ -26,7 +27,7 @@ export const CallToActionScene: React.FC<PropsEscena> = (p) => {
     <Marco p={p} centroY={centroBoton} fondoFoto={false}>
       <AbsoluteFill style={{ alignItems: 'center', padding: '0 70px' }}>
         <div style={{ position: 'absolute', top: 0, height: a.alto * 0.55, left: 70, right: 70, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, ...estilo }}>
-          <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores} ancho={a.ancho} tamMax={140} maxCar={12} />
+          <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores} medida={medidaTexto('llamado')} />
           {escena.textoSecundario && <div style={textoSecundario(colores, 54, anuncio.identidad.tipografia)}>{escena.textoSecundario}</div>}
         </div>
         <div style={{ position: 'absolute', top: a.alto * 0.66, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, transform: 'translateY(-50%)' }}>

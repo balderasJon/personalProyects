@@ -177,6 +177,8 @@ public class MotorCreativo(IModeloCreativo modelo, ILogger<MotorCreativo> log)
         - Usa el canal de llamado solo si está en canalesConfigurados; si no hay ninguno usa «mensaje_directo».
           El texto del llamado (cta.texto) lo reemplaza el sistema con el que configuró el negocio; escribe uno corto de todos modos.
         - No sobrecargues: 0 a 2 efectos por escena, con intención.
+        - Sin cortes abruptos: como máximo {CatalogoCreativo.MaxCortesSecos} transiciones «corte» en todo el anuncio, y la escena anterior
+          al cierre de marca nunca usa «corte».
         """;
 
     private static readonly string SistemaPropuestas = $"""

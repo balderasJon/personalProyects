@@ -7,7 +7,7 @@
 var PC=window.PC,esc=PC.esc;
 var CLAVE='pallet-videos-anuncio';
 var A={ctx:null,cat:null,motor:null,ids:[],perfil:'explosivo',duracion:15,formato:'instagram_reels',propuestas:null,fuente:null,avisosProp:[],
-  sb:null,props:null,valido:true,errores:[],avisos:[],rep:null,abierta:0,tVista:0,pide:0,ocupado:false,cargado:false};
+  sb:null,props:null,valido:true,errores:[],avisos:[],calidad:null,textos:null,trabajo:null,timer:0,rep:null,abierta:0,tVista:0,pide:0,ocupado:false,cargado:false};
 try{var g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g){A.ids=g.ids||[];A.perfil=g.perfil||A.perfil;A.duracion=g.duracion||A.duracion;A.formato=g.formato||A.formato;A.sb=g.sb||null}}catch(e){}
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify({ids:A.ids,perfil:A.perfil,duracion:A.duracion,formato:A.formato,sb:A.sb}))}catch(e){}}
 function $(s){return document.querySelector(s)}
@@ -107,8 +107,9 @@ function pintarEditor(){
   el.innerHTML='<div class="card"><div class="pf"><h3 style="margin:0">3. Edita y revisa</h3><span class="small muted" id="anDuracion"></span></div>'+
     '<div class="an-editor"><div class="an-col-rep"><div id="anPlayer" class="an-player"><p class="small muted">Preparando la vista previa…</p></div>'+
       '<p class="small muted" style="margin:0">La vista previa usa las mismas escenas que el video final. Los cambios se ven al instante, sin generar el video.</p></div>'+
-    '<div class="an-col-panel"><div id="anProblemas"></div><div id="anPanel"></div></div></div></div>';
-  pintarPanel();pintarProblemas();
+    '<div class="an-col-panel"><div id="anProblemas"></div><div id="anPanel"></div></div></div></div>'+
+    '<div class="card" id="anExportar"></div>';
+  pintarPanel();pintarProblemas();pintarExportar();
 }
 
 function pintarPanel(){
@@ -195,10 +196,15 @@ function vista(inmediato){
     PC.api('POST','videos/anuncios/vista',{productos:A.ids.length?A.ids:null,storyboard:A.sb,formato:A.formato}).then(function(r){
       if(n!==A.pide)return;
       A.valido=r.valido;A.errores=r.errores||[];A.avisos=r.avisos||[];
-      if(r.valido){A.props=r.props;reproducir()}
-      pintarProblemas();
+      if(r.valido){A.props=r.props;A.calidad=r.calidad;reproducir()}
+      revisarTextos();pintarProblemas();pintarExportar();
     },function(e){if(n===A.pide){A.errores=[{ruta:'',mensaje:e.mensaje||'No se pudo validar.'}];A.valido=false;pintarProblemas()}});
   },inmediato?0:350);
+}
+
+/* Legibilidad de cada texto, medida con el mismo cálculo que el render (anuncio/calidad.ts en el reproductor). */
+function revisarTextos(){
+  A.textos=window.PCReproductor&&window.PCReproductor.revisarTextos&&A.props?window.PCReproductor.revisarTextos(A.props):null;
 }
 
 function pintarProblemas(){
@@ -208,7 +214,7 @@ function pintarProblemas(){
     (A.avisos.length?'<div class="callout sun"><ul>'+A.avisos.map(function(x){return '<li>'+esc(etiqueta(x.ruta)+x.mensaje)+'</li>'}).join('')+'</ul></div>':'');
   document.querySelectorAll('[data-mal]').forEach(function(x){x.hidden=true});
   document.querySelectorAll('[data-err]').forEach(function(x){x.innerHTML=''});
-  A.errores.forEach(function(x){var m=/^escenas\[(\d+)\]/.exec(x.ruta||'');if(!m)return;
+  A.errores.concat(A.valido&&A.textos?A.textos:[]).forEach(function(x){var m=/^escenas\[(\d+)\]/.exec(x.ruta||'');if(!m)return;
     var w=document.querySelector('[data-mal="'+m[1]+'"]');if(w)w.hidden=false;
     var d=document.querySelector('[data-err="'+m[1]+'"]');if(d)d.innerHTML+='<div class="small an-err-txt">'+esc(x.mensaje)+'</div>'});
   var dur=$('#anDuracion');if(dur&&A.props)dur.textContent=A.props.storyboard.duracionSeg+' s · '+A.props.storyboard.escenas.length+' escenas';
@@ -246,8 +252,62 @@ function reproducir(){
   cargarReproductor().then(function(){
     el=$('#anPlayer');if(!el||!A.props||A.rep)return;
     el.innerHTML='';A.rep=window.PCReproductor.montar(el,A.props,{staticBase:'/api/videos/editor/public'});
+    revisarTextos();pintarProblemas();pintarExportar();
   },function(e){el.innerHTML='<div class="callout sun small"><b>Vista previa no disponible.</b> '+esc(e.mensaje||'')+'</div>'});
 }
+/* ---------------- calidad y exportación (Fase 7) ---------------- */
+function etiquetaEscena(ruta){var m=/^escenas\[(\d+)\]/.exec(ruta||'');if(!m)return '';var e=A.sb.escenas[+m[1]],t=e&&tipo(e.tipo);return 'Escena '+(+m[1]+1)+(t?' ('+t.nombre+')':'')+': '}
+function pintarExportar(){
+  var el=$('#anExportar');if(!el||!A.sb)return;
+  var textos=A.textos||[],errTxt=textos.filter(function(x){return x.nivel==='error'});
+  var extra={legibilidad:{nivel:errTxt.length?'error':textos.length?'aviso':'ok',problemas:textos.map(function(x){return etiquetaEscena(x.ruta)+x.mensaje})}};
+  var apto=A.valido&&A.calidad&&A.calidad.apto&&!errTxt.length&&!!A.textos;
+  var motivo=!A.valido?'Corrige los errores del anuncio.':!A.calidad?'Revisando…':!A.textos?'Esperando la vista previa para medir los textos.':!apto?'Corrige lo marcado en rojo.':'';
+  var ocupado=!!A.trabajo;
+  el.innerHTML='<div class="pf"><h3 style="margin:0">4. Calidad y exportación</h3><span class="small muted">MP4 vertical 1080 × 1920 · 30 FPS · H.264 · AAC</span></div>'+
+    (A.calidad&&A.valido?window.PCVID.calidadHtml(A.calidad.revisiones,extra):'<p class="small muted">'+esc(motivo)+'</p>')+
+    '<div class="row"><button class="btn" type="button" id="anPrevia"'+(apto&&!ocupado?'':' disabled')+'><i class="bi bi-film" aria-hidden="true"></i>Vista previa en video (media resolución)</button>'+
+    '<button class="btn primary" type="button" id="anGenerar"'+(apto&&!ocupado?'':' disabled')+'><i class="bi bi-download" aria-hidden="true"></i>Exportar MP4</button>'+
+    (motivo&&A.calidad?'<span class="small muted">'+esc(motivo)+'</span>':'')+'</div>'+
+    '<div id="anTrabajo"></div>';
+  $('#anPrevia').addEventListener('click',function(){exportar(true)});
+  $('#anGenerar').addEventListener('click',function(){exportar(false)});
+  if(A.trabajo)seguir(A.trabajo);
+}
+function exportar(previa){
+  PC.api('POST','videos/anuncios/generar',{productos:A.ids.length?A.ids:null,storyboard:A.sb,formato:A.formato,vistaPrevia:previa}).then(function(r){
+    A.trabajo=r.id;pintarExportar();
+  },function(e){err(e);if(e&&e.datos&&e.datos.calidad){A.calidad=e.datos.calidad;pintarExportar()}});
+}
+var ESTADOS={en_cola:'En cola',renderizando:'Generando',listo:'Listo',error:'Error',cancelado:'Cancelado'};
+function seguir(id){
+  clearTimeout(A.timer);
+  PC.api('GET','videos/trabajos/'+id).then(function(t){
+    var el=$('#anTrabajo');if(!el){A.timer=setTimeout(function(){seguir(id)},1500);return}
+    var pct=Math.round((+t.progreso||0)*100),archivo=(t.calidad||[]).filter(function(r){return r.id==='archivo'});
+    if(t.estado==='listo'){
+      var url='/api/videos/trabajos/'+encodeURIComponent(t.id)+'/archivo';
+      el.innerHTML='<div class="vid-listo"><video src="'+url+'" controls playsinline class="vid-player"></video><div>'+
+        '<div class="row"><a class="btn primary" href="'+url+'?descargar=true" download><i class="bi bi-download" aria-hidden="true"></i>Descargar MP4</a>'+
+        '<span class="small muted">'+(t.vistaPrevia?'Vista previa (media resolución, no se guarda en el historial)':'Guardado en el historial de Video carrusel')+'</span></div>'+
+        window.PCVID.calidadHtml(archivo)+'</div></div>';
+      A.trabajo=null;var b1=$('#anPrevia'),b2=$('#anGenerar');if(b1&&A.calidad&&A.calidad.apto){b1.disabled=false;b2.disabled=false}
+      if(!t.vistaPrevia)window.PCVID.recargarHistorial();return;
+    }
+    if(t.estado==='error'||t.estado==='cancelado'){
+      el.innerHTML='<div class="callout bad"><b>'+(t.estado==='error'?'No se pudo generar el video.':'Cancelado.')+'</b> '+esc(t.error||'')+'</div>'+window.PCVID.calidadHtml(archivo);
+      A.trabajo=null;pintarExportarBotones();return;
+    }
+    el.innerHTML='<div class="vid-prog"><div class="small"><b>'+esc(ESTADOS[t.estado]||t.estado)+'</b> · '+esc(t.etapa||'')+' · '+pct+' %</div>'+
+      '<div class="vid-barra" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+      '<button class="btn sm" type="button" id="anCancelar">Cancelar</button></div>';
+    $('#anCancelar').addEventListener('click',function(){PC.api('POST','videos/trabajos/'+id+'/cancelar',{}).then(null,err)});
+    A.timer=setTimeout(function(){seguir(id)},1500);
+  },function(e){err(e);A.trabajo=null;pintarExportarBotones()});
+}
+function pintarExportarBotones(){var ok=A.valido&&A.calidad&&A.calidad.apto&&A.textos&&!A.textos.some(function(x){return x.nivel==='error'});
+  ['#anPrevia','#anGenerar'].forEach(function(s){var b=$(s);if(b)b.disabled=!ok})}
+
 function destruirReproductor(){if(A.rep){try{A.rep.destruir()}catch(e){}A.rep=null}}
 
 window.PCVIDANUNCIO={montar:function(ctx){montar(ctx);enlazarEditor()},detener:destruirReproductor,reanudar:function(){if(A.sb&&A.props)reproducir()}};

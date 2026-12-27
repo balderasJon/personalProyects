@@ -5,6 +5,7 @@ export const CATALOGO = {
   "fps": 30,
   "maxEscenas": 14,
   "maxEfectosPorEscena": 2,
+  "maxCortesSecos": 2,
   "maxSonidosPorEscena": 2,
   "duracionMinTotal": 6,
   "duracionMaxTotal": 60,

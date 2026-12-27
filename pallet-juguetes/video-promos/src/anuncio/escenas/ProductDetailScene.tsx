@@ -5,6 +5,7 @@ import { contraste, estiloPerfil, textoSecundario, fuenteLectura } from '../esti
 import { FotoProducto } from '../FotoProducto';
 import { resorte } from '../movimiento';
 import { Marco, useArea, useCamara, useEntradaSalida, type PropsEscena } from './Marco';
+import { medidaTexto } from '../medidas';
 
 /** Detalle: una característica real del producto en un panel, con la foto en movimiento de cámara. */
 export const ProductDetailScene: React.FC<PropsEscena> = (p) => {
@@ -43,7 +44,7 @@ export const ProductDetailScene: React.FC<PropsEscena> = (p) => {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, ...estiloPanel,
         }}>
           <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
-            ancho={a.ancho - 100} tamMax={96} maxCar={18} inicio={12} enfasis={false} />
+            medida={medidaTexto('detalle')} inicio={12} enfasis={false} />
           {escena.textoSecundario && <div style={textoSecundario(colores, 50, anuncio.identidad.tipografia)}>{escena.textoSecundario}</div>}
         </div>
       </AbsoluteFill>

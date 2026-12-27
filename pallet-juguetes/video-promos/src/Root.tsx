@@ -3,6 +3,7 @@ import { Composition, type CalculateMetadataFunction } from 'remotion';
 import { PromoCarrusel, duracionTotal } from './PromoCarrusel';
 import { ALTO, ANCHO, FORMATOS, FPS, type PropsVideo } from './tipos';
 import { AnuncioVideo, duracionAnuncio } from './anuncio/AnuncioVideo';
+import { revisarTextos } from './anuncio/calidad';
 import { COLORES_PREDETERMINADOS, type PropsAnuncio } from './anuncio/tipos';
 
 /**
@@ -47,7 +48,12 @@ const ejemploAnuncio: PropsAnuncio = {
   audio: { musicaPropiaUrl: null, efectos: true },
 };
 
-const metadatosAnuncio: CalculateMetadataFunction<PropsAnuncio> = ({ props }) => ({ durationInFrames: duracionAnuncio(props) });
+/** Antes de renderizar se revisa la legibilidad (Fase 7): un texto que no se leería detiene el render con el motivo. */
+const metadatosAnuncio: CalculateMetadataFunction<PropsAnuncio> = ({ props }) => {
+  const errores = revisarTextos(props).filter((x) => x.nivel === 'error');
+  if (errores.length > 0) throw new Error('Calidad: ' + errores.map((x) => x.mensaje).join(' '));
+  return { durationInFrames: duracionAnuncio(props) };
+};
 
 export const Root: React.FC = () => (
   <>

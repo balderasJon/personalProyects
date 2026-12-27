@@ -90,6 +90,17 @@ npm run reproductor # reconstruye dist/reproductor después de cambiar src/anunc
 node scripts/render.mjs --entrada trabajo.json --salida prueba.mp4 [--escala 0.5]
 ```
 
-Variables: `REMOTION_GL` (por defecto `angle`; usa `swangle` si la computadora no tiene GPU utilizable).
+Variables:
+- `REMOTION_GL` (por defecto `angle`; usa `swangle` si la computadora no tiene GPU utilizable).
+- `REMOTION_BROWSER` (opcional): ruta a un Chrome Headless Shell ya instalado, si `npx remotion browser ensure` no puede descargarlo.
+
+### Exportación y verificación (anuncios)
+
+`render.mjs` exporta H.264 (yuv420p, BT.709) con audio AAC obligatorio (`enforceAudioTrack`) y, al terminar, mide el
+archivo con el `ffprobe` incluido en `@remotion/cli`. La aplicación compara la medición con la especificación
+(1080 × 1920, 30 FPS, duración, audio sincronizado) y no entrega el archivo si no cumple.
+
+La composición «Anuncio» se niega a renderizar si un texto quedaría por debajo de 48 px (`src/anuncio/calidad.ts`);
+el editor hace la misma revisión antes de exportar.
 
 Licencia de Remotion: gratuita para personas y empresas de hasta 3 empleados; empresas más grandes requieren licencia (https://remotion.dev/license).

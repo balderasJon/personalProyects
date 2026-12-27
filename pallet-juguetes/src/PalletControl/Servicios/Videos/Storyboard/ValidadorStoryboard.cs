@@ -145,6 +145,12 @@ public static class ValidadorStoryboard
                 E($"escenas[{i}].transicion", $"La transición «{t.Nombre}» es demasiado larga para escenas tan cortas.");
             total -= t.DuracionSeg;
         }
+        // Sin cortes abruptos: pocos cortes secos y nunca justo antes del cierre de marca.
+        var cortes = validas.Take(Math.Max(0, validas.Count - 1)).Count(e => e.Transicion == "corte");
+        if (cortes > CatalogoCreativo.MaxCortesSecos)
+            E("escenas", $"Hay {cortes} cortes secos; el máximo es {CatalogoCreativo.MaxCortesSecos}. Usa transiciones en los demás cambios de escena.");
+        if (validas.Count >= 2 && validas[^1].Tipo == "cierre_marca" && validas[^2].Transicion == "corte")
+            E($"escenas[{validas.Count - 2}].transicion", "La entrada al cierre de marca debe ser suave: usa una transición en lugar del corte seco.");
         total = Math.Round(total, 2);
         if (validas.Count >= 2 && (total < CatalogoCreativo.DuracionMinTotal || total > CatalogoCreativo.DuracionMaxTotal))
             E("duracionSeg", $"El anuncio debe durar entre {CatalogoCreativo.DuracionMinTotal} y {CatalogoCreativo.DuracionMaxTotal} s (dura {total.ToString(CultureInfo.InvariantCulture)} s).");

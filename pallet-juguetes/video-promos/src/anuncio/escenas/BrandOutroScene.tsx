@@ -6,6 +6,7 @@ import { resorte } from '../movimiento';
 import { TextoAnimado } from '../TextoAnimado';
 import type { ColoresIdentidad } from '../tipos';
 import { Marco, useArea, type PropsEscena } from './Marco';
+import { medidaTexto, tituloCierre } from '../medidas';
 
 type Contacto = readonly [tipo: 'whatsapp' | 'telefono' | 'facebook' | 'instagram' | 'tiktok', valor: string];
 
@@ -34,7 +35,7 @@ export const BrandOutroScene: React.FC<PropsEscena> = (p) => {
   const contactos = ([
     ['whatsapp', contacto.whatsApp], ['telefono', contacto.telefono], ['facebook', contacto.facebook], ['instagram', contacto.instagram], ['tiktok', contacto.tikTok],
   ] as const).filter(([, v]) => v && v.trim().length > 0);
-  const titulo = escena.textoPrincipal || nombre || anuncio.storyboard.cta.texto;
+  const titulo = tituloCierre(escena, anuncio);
   const logo = spring({ frame, fps, config });
   const panel = spring({ frame: frame - 14, fps, config });
   // Animación de cierre: la luz final se apaga en los últimos cuadros para terminar limpio (sin corte brusco).
@@ -46,7 +47,7 @@ export const BrandOutroScene: React.FC<PropsEscena> = (p) => {
   if (estiloCierre === 'tarjeta') {
     contenido = (
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 40, padding: '0 70px' }}>
-        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} ancho={a.ancho} tamMax={110} maxCar={14} inicio={4} />
+        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} medida={medidaTexto('cierre_marca', { estiloCierre: 'tarjeta' })} inicio={4} />
         {secundario}
         <div style={{
           transform: `scale(${panel})`, background: colores.primario, border: `4px solid ${colores.acento}`, borderRadius: Math.max(24, est.radio),
@@ -72,7 +73,7 @@ export const BrandOutroScene: React.FC<PropsEscena> = (p) => {
             {nombre.toLocaleUpperCase('es-MX')}
           </div>
         )}
-        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} ancho={a.ancho - 40} tamMax={logoUrl ? 90 : 120} maxCar={16} inicio={8} enfasis={false} />
+        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} medida={medidaTexto('cierre_marca', { estiloCierre: 'minimalista', conLogo: !!logoUrl })} inicio={8} enfasis={false} />
         {secundario}
         {principal && (
           <div style={{ opacity: aparece, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
@@ -86,7 +87,7 @@ export const BrandOutroScene: React.FC<PropsEscena> = (p) => {
     contenido = (
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 34, padding: '0 70px' }}>
         {logoUrl && <Img src={logoUrl} style={{ maxWidth: 420, maxHeight: 260, objectFit: 'contain', transform: `scale(${logo})`, filter: sombraLogo }} />}
-        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} ancho={a.ancho} tamMax={120} maxCar={14} inicio={4} />
+        <TextoAnimado tipografia={tipografia} texto={titulo} animacion={escena.animacionTexto} perfil={perfil} colores={colores} medida={medidaTexto('cierre_marca', { estiloCierre: 'logo_contactos' })} inicio={4} />
         {secundario}
         {contactos.length > 0 && (
           <div style={{

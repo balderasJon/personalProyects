@@ -168,8 +168,24 @@ public class StoryboardTests
         var r = V(corto);
         Error(r, "duracionSeg", "entre 6 y 60");
         Assert.Contains(r.Avisos, a => a.Mensaje.Contains("ningún precio"));
+        // Con cortes secos no hay traslape (dura 6.2 s), pero hacia el cierre la entrada debe ser suave.
         foreach (var e in corto.Escenas!) e.Transicion = "corte";
+        Error(V(corto), "escenas[2].transicion", "debe ser suave");
+        corto.Escenas![2].Transicion = "destello";
+        corto.Escenas[3].DuracionSeg = 1.8m; // 1.2 + 2 + 1.5 + 1.8 − destello 0.3 = 6.2
         Assert.True(V(corto).Valido);
+    }
+
+    [Fact]
+    public void Transiciones_SinCortesAbruptos()
+    {
+        var s = Base();
+        Assert.True(V(s).Valido);
+        // Base tiene 1 corte (precio → llamado); 2 se permiten y con 3 se pasa del máximo.
+        s.Escenas![0].Transicion = "corte";
+        Assert.True(V(s).Valido);
+        s.Escenas[1].Transicion = "corte";
+        Error(V(s), "escenas", "3 cortes secos");
     }
 
     [Fact]

@@ -580,3 +580,129 @@ Ninguna se descarga de nuevo: ya estaban instaladas como dependencias internas d
   - vista móvil (390 px);
   - música propia y efectos servidos con rangos (206).
 
+
+# Fase 7 · Calidad, validaciones y exportación MP4
+
+## Qué hace
+
+En el editor de anuncios se agrega la tarjeta **4. Calidad y exportación**:
+
+- **Lista de revisión** con 7 puntos (verde, aviso o error). Se actualiza con cada edición.
+- **Vista previa en video (media resolución)**: MP4 de 540 × 960 para revisar rápido. No se guarda en el historial.
+- **Exportar MP4**: 1080 × 1920, 30 FPS, H.264 y audio AAC. Se guarda en el historial con su título.
+- Los dos botones solo se habilitan si el anuncio es válido y no hay errores (rojo). Los avisos (amarillo) no bloquean.
+- Al terminar se muestra el video, el botón de descarga y el resultado de la **verificación del archivo**.
+
+## Los 7 puntos de la revisión (antes de renderizar)
+
+| Requisito | Cómo se cumple | Qué se revisa (`ValidadorCalidad.Revisar`) |
+|---|---|---|
+| Fotografías originales | El render recibe el archivo original de `datos/imagenes` por URL temporal; no se recorta, comprime ni filtra | Que exista y sea imagen. Aviso si el lado mayor es menor a 800 px o la foto es muy alargada (más de 3:1). Error si falta |
+| Proporciones y colores reales | `objectFit: contain` en todas las escenas y cámaras; sin filtros de color sobre la foto | Medido en un video de prueba (abajo) |
+| Textos legibles | Contraste WCAG ≥ 4.5:1 (Fase 5) y **tamaño mínimo de 48 px** en el video (60 px recomendado), máximo 3 renglones | Contraste en el servidor. El tamaño se calcula en `video-promos/src/anuncio/calidad.ts` con **el mismo cálculo** con el que se dibuja (`medidas.ts`); el editor lo consulta en el navegador y el render se detiene si un texto no cabe |
+| Sincronización audiovisual | Música y efectos se colocan por cuadro; `enforceAudioTrack` garantiza pista de audio aunque esté en silencio | Música con volumen 0, sin audio o música propia faltante: aviso. En el archivo terminado: inicio y duración de audio y video |
+| Sin cortes abruptos | Como máximo **2 cortes secos** por anuncio y **nunca** hacia el cierre de marca | El validador del storyboard lo rechaza (nueva regla), el motor por reglas ya no los genera y a Claude se le indica en las reglas. La revisión agrega aviso si el perfil es cinemático o premium y hay cortes |
+| Identidad visual consistente | Los mismos colores, tipografía y cierre en todas las escenas (Fase 5) | Identidad válida; logo configurado que ya no existe: aviso |
+| Llamado a la acción e identidad al final | Penúltima escena: llamado; última: cierre de marca | Error si no termina en cierre; aviso si el llamado no va justo antes o si no hay nombre, logo ni contactos |
+| Formato de exportación | `render.mjs`: H.264, yuv420p, BT.709, AAC, 30 FPS, 1080 × 1920 | Se comprueba en el archivo terminado (siguiente sección) |
+
+## Verificación del archivo terminado
+
+Después de renderizar, `render.mjs` mide el MP4 con `ffprobe` (incluido en `@remotion/cli`, sin descargas) y escribe
+`VERIFICACION {json}`. `ValidadorCalidad.VerificarArchivo` compara:
+
+- resolución (1080 × 1920, o 540 × 960 en la vista previa), 30 FPS, códec `h264`, `yuv420p`, `bt709`;
+- duración contra la del storyboard (tolerancia 0.1 s + 1 cuadro);
+- audio `aac`, que empiece junto con el video y dure lo mismo (tolerancia 0.1 s).
+
+**Si algo no cumple, el archivo se borra y el trabajo queda en error** con el motivo; no se entrega un MP4 fuera de
+especificación. Si `ffprobe` no se pudiera ejecutar, el video se entrega con un aviso («no se pudo medir»).
+El resultado queda en el historial (`RegistroVideo.Calidad`) y se muestra como «Verificado».
+
+## Medición de proporciones y colores (video de prueba)
+
+Imagen de control de 1200 × 800 (círculo rojo de 600 px, cuadros azul y verde) exportada con cámara estática, parallax y paneo.
+Se midieron cuadros del MP4 final dentro del marco de la foto:
+
+| Momento | Cámara | Proporción de la foto (original 1.500) | Círculo (original 1.000) | ΔE rojo / azul / verde |
+|---|---|---|---|---|
+| 2.5 s | estática | 1.495 | 1.000 | 0.9 / 0.2 / 0.9 |
+| 4.0 s | estática | 1.495 | 0.998 | 0.9 / 0.5 / 0.9 |
+| 6.0 s | parallax | 1.504 | 1.005 | 0.9 / 1.0 / 0.9 |
+| 7.5 s | parallax | 1.500 | 1.005 | 0.9 / 1.2 / 0.9 |
+| 10.0 s | paneo horizontal | 1.506 | 1.000 | 0.9 / 0.5 / 0.9 |
+| 11.5 s | paneo horizontal | 1.504 | 1.005 | 0.9 / 0.5 / 0.9 |
+
+- **Proporciones:** la desviación máxima es 0.6 % (redondeo de píxeles y la ligera perspectiva del parallax).
+- **Colores:** ΔE (CIE76) ≤ 1.2 en todos los casos. Un ΔE menor a 2 no se distingue a simple vista.
+- **Limitación:** el fondo de las escenas es la misma foto desenfocada y con más saturación (decorativo). La foto del producto, al frente, no lleva filtros.
+
+## Textos: una sola medida para dibujar y validar
+
+`video-promos/src/anuncio/medidas.ts` concentra el ancho, el tamaño máximo y los caracteres por renglón de cada tipo de
+escena. Las 6 escenas y `calidad.ts` usan esas mismas funciones, así que la validación y el dibujo no pueden diferir.
+Ejemplo medido: «Superextraordinariamenteincreíb» en el gancho queda en 34 px con la tipografía Moderna (error) y en
+tamaño válido con Impacto, que es más angosta.
+
+## Endpoints
+
+| Método y ruta | Uso |
+|---|---|
+| `POST /api/videos/anuncios/vista` | Ahora también devuelve `calidad: {apto, revisiones[]}` |
+| `POST /api/videos/anuncios/generar` | `{productos, storyboard, formato, vistaPrevia}` → 202 `{id, calidad}`. 400 si no es válido o no es apto (con `errores` y `calidad`). 503 si falta Node o `npm install` |
+| `GET /api/videos/trabajos/{id}` y `/historial` | Incluyen `titulo` y `calidad` (con la revisión `archivo`) |
+
+El render del anuncio usa la misma cola, URLs temporales (`/videos-medios/{token}/…`), cancelación y bitácora que el video carrusel.
+
+## Configuración nueva (opcional)
+
+`REMOTION_BROWSER`: ruta a un Chrome Headless Shell ya instalado. Sirve cuando la computadora no puede descargarlo con
+`npx remotion browser ensure`. Sin la variable, todo funciona igual que antes.
+
+## Dependencias
+
+**Ninguna nueva.** Se usa el `ffprobe` que ya trae `@remotion/cli`. Las dimensiones de las fotos se leen de la cabecera
+del archivo con código propio (`InspectorImagen`, JPG, PNG, GIF y WEBP), sin librerías de imagen.
+
+## Archivos
+
+- **Nuevos:**
+  - `Servicios/Videos/Calidad/ValidadorCalidad.cs`;
+  - `Servicios/Videos/Calidad/InspectorImagen.cs`;
+  - `video-promos/src/anuncio/medidas.ts`;
+  - `video-promos/src/anuncio/calidad.ts`;
+  - `tests/.../Unitarias/CalidadTests.cs`;
+  - `tests/.../Integracion/ExportacionTests.cs`.
+- **Modificados:**
+  - `AnuncioApi.cs` (calidad en la vista, `POST /anuncios/generar`);
+  - `RenderizadorVideos.cs` (props genéricas, lectura de `VERIFICACION`, rechazo de archivos fuera de especificación, motivo del error más claro);
+  - `ModelosVideo.cs` (`Modalidades.Anuncio`, `RegistroVideo.Titulo` y `Calidad`);
+  - `VideosApi.cs` (historial con título y calidad);
+  - `CatalogoCreativo.cs`, `ValidadorStoryboard.cs`, `GeneradorPorReglas.cs`, `MotorCreativo.cs` (regla de cortes secos);
+  - `video-promos/scripts/render.mjs` (verificación, `enforceAudioTrack`, `REMOTION_BROWSER`);
+  - `video-promos/src/Root.tsx` (el render se detiene si un texto es ilegible);
+  - `TextoAnimado.tsx` y las 6 escenas (usan `medidas.ts`);
+  - `reproductor.tsx` (expone `revisarTextos`);
+  - `catalogo.ts` (copia del catálogo);
+  - `videos-anuncio.js`, `videos.js`, `app.js`, `videos.css`;
+  - 3 archivos de pruebas existentes: sus storyboards de ejemplo tenían todas las transiciones en «corte», que ahora no se permite.
+
+## Pruebas de la Fase 7
+
+- **`dotnet test`: 185/185** (22 nuevas):
+  - lectura de dimensiones PNG, JPG (normal y progresivo), GIF y WEBP (VP8 y VP8X), y archivos que no son imagen;
+  - revisión de fotos (resolución media, muy pequeña, alargada, faltante, no imagen), cortes, cierre, audio, logo y contraste;
+  - verificación del MP4 correcta (final y vista previa) y 8 casos fuera de especificación (FPS, códec, color, audio, sincronía y duración);
+  - el motor por reglas, en los 4 perfiles, 2 tipos de anuncio y 6 variantes, nunca pasa de 2 cortes ni corta hacia el cierre, también al regenerar escenas;
+  - de punta a punta con un generador simulado: exportar, verificar, historial con título y calidad, vista previa a media resolución, archivo fuera de especificación borrado y no entregado, anuncio inválido (400) y sin dependencias (503).
+- **`npx tsc --noEmit`** y construcción del reproductor: correctos.
+- **Render real con Remotion** (app en ejecución, Chrome Headless Shell local):
+  - anuncio cinemático de 2 juguetes: 13.87 s, verificado (diferencia audio/video 0.000 s);
+  - imagen de control: 15.07 s, verificado; mediciones de la tabla anterior;
+  - texto ilegible forzado: el render se detiene con «El texto quedaría de 34 px…».
+- **Navegador (Playwright)**, sin errores de JavaScript:
+  - las 7 revisiones en verde;
+  - un texto demasiado largo marca la escena y bloquea «Exportar MP4»; al corregirlo se habilita;
+  - exportar: video, descarga y «Archivo verificado 1080×1920, 30 FPS, H.264 yuv420p, BT709, audio AAC 48 kHz»;
+  - vista previa en video: 540 × 960 verificada;
+  - el historial muestra «Anuncio publicitario · …» con la marca «Verificado».

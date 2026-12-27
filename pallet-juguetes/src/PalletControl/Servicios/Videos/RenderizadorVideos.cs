@@ -29,7 +29,7 @@ public class RenderizadorVideos : BackgroundService
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly Channel<string> cola = Channel.CreateUnbounded<string>();
     private readonly ConcurrentDictionary<string, RegistroVideo> trabajos = new();
-    private readonly ConcurrentDictionary<string, (string Token, PropsVideo Props, string Composicion, Dictionary<string, string> Medios)> pendientes = new();
+    private readonly ConcurrentDictionary<string, (string Token, object Props, string Composicion, Dictionary<string, string> Medios)> pendientes = new();
     private readonly ConcurrentDictionary<string, Dictionary<string, string>> tokens = new();
     private readonly ConcurrentDictionary<string, Process> procesos = new();
     private readonly AlmacenVideos almacen;
@@ -107,7 +107,7 @@ public class RenderizadorVideos : BackgroundService
         return $"{m.Base}/videos-medios/{m.Token}/{tipo}/{Uri.EscapeDataString(archivo)}";
     }
 
-    public async Task<RegistroVideo> EncolarAsync(RegistroVideo reg, PropsVideo props, string composicion, Medios medios)
+    public async Task<RegistroVideo> EncolarAsync(RegistroVideo reg, object props, string composicion, Medios medios)
     {
         reg.Estado = "en_cola"; reg.Etapa = "En cola";
         trabajos[reg.Id] = reg;
@@ -155,7 +155,7 @@ public class RenderizadorVideos : BackgroundService
         if (!reg.VistaPrevia) await almacen.GuardarRegistroAsync(reg);
     }
 
-    private async Task RenderizarAsync(RegistroVideo reg, PropsVideo props, string composicion, CancellationToken stop)
+    private async Task RenderizarAsync(RegistroVideo reg, object props, string composicion, CancellationToken stop)
     {
         var faltan = Requisitos();
         if (faltan.Count > 0) throw new InvalidOperationException(string.Join(" ", faltan));
@@ -190,6 +190,8 @@ public class RenderizadorVideos : BackgroundService
 
         using var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var ultimaLinea = "";
+        var errorDeclarado = false; // la línea «ERROR …» de render.mjs es el motivo; el resto de stderr es detalle técnico
+        Calidad.VerificacionMp4? verificacion = null;
         void Linea(string? l, bool error)
         {
             if (l is null) return;
@@ -197,8 +199,9 @@ public class RenderizadorVideos : BackgroundService
             if (l.StartsWith("PROGRESO ") && decimal.TryParse(l[9..], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) reg.Progreso = Math.Clamp(v, 0, 1);
             else if (l.StartsWith("ETAPA ")) reg.Etapa = l[6..];
             else if (l.StartsWith("DURACION ") && decimal.TryParse(l[9..], NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) reg.DuracionSeg = d;
-            else if (l.StartsWith("ERROR ")) ultimaLinea = l[6..];
-            else if (error && !string.IsNullOrWhiteSpace(l)) ultimaLinea = l;
+            else if (l.StartsWith("VERIFICACION ")) verificacion = Calidad.ValidadorCalidad.LeerVerificacion(l[13..]);
+            else if (l.StartsWith("ERROR ")) { ultimaLinea = l[6..].Replace("Error: ", ""); errorDeclarado = true; }
+            else if (error && !errorDeclarado && !string.IsNullOrWhiteSpace(l)) ultimaLinea = l;
         }
         proc.OutputDataReceived += (_, e) => Linea(e.Data, false);
         proc.ErrorDataReceived += (_, e) => Linea(e.Data, true);
@@ -224,6 +227,15 @@ public class RenderizadorVideos : BackgroundService
         if (proc.ExitCode != 0 || !File.Exists(salida))
             throw new InvalidOperationException("No se pudo generar el video. " + (ultimaLinea.Length > 0 ? ultimaLinea : $"Código {proc.ExitCode}.") + $" Detalle en {bitacora}");
 
+        // Fase 7: el archivo terminado debe cumplir la especificación de exportación; si no, no se entrega.
+        var revision = Calidad.ValidadorCalidad.VerificarArchivo(verificacion, reg.VistaPrevia ? 0.5m : 1m);
+        reg.Calidad = [.. (reg.Calidad ?? []).Where(x => x.Id != revision.Id), revision];
+        await log.WriteLineAsync($"[{DateTime.Now:O}] Verificación: {revision.Estado} · {revision.Resumen} {string.Join(" ", revision.Problemas)}");
+        if (revision.Estado == Calidad.ValidadorCalidad.Falla)
+        {
+            try { File.Delete(salida); } catch (IOException) { }
+            throw new InvalidOperationException("El archivo no cumple el formato de exportación: " + string.Join(" ", revision.Problemas));
+        }
         reg.Archivo = archivo;
         reg.Bytes = new FileInfo(salida).Length;
         reg.Estado = "listo"; reg.Etapa = "Listo"; reg.Progreso = 1;

@@ -44,6 +44,8 @@ public static class CatalogoCreativo
     public const int Fps = 30;
     public const int MaxEscenas = 14;
     public const int MaxEfectosPorEscena = 2;
+    /// <summary>Cortes secos permitidos por anuncio (Fase 7: sin cortes abruptos); los demás cambios llevan transición.</summary>
+    public const int MaxCortesSecos = 2;
     public const int MaxSonidosPorEscena = 2;
     public const decimal DuracionMinTotal = 6m, DuracionMaxTotal = 60m;
     public const int MaxTextoCta = 32, MaxTextoCtaSecundario = 60;
@@ -218,7 +220,7 @@ public static class CatalogoCreativo
     /// <summary>Todo el catálogo como objeto serializable (para la interfaz, Remotion y la prueba de contrato).</summary>
     public static object Exportar() => new
     {
-        version = Version, fps = Fps, maxEscenas = MaxEscenas, maxEfectosPorEscena = MaxEfectosPorEscena, maxSonidosPorEscena = MaxSonidosPorEscena,
+        version = Version, fps = Fps, maxEscenas = MaxEscenas, maxEfectosPorEscena = MaxEfectosPorEscena, maxCortesSecos = MaxCortesSecos, maxSonidosPorEscena = MaxSonidosPorEscena,
         duracionMinTotal = DuracionMinTotal, duracionMaxTotal = DuracionMaxTotal, maxTextoCta = MaxTextoCta, maxTextoCtaSecundario = MaxTextoCtaSecundario,
         tiposAnuncio = TiposAnuncio, tiposEscena = TiposEscena, entradas = Entradas, salidas = Salidas, camaras = Camaras,
         transiciones = Transiciones, efectos = Efectos, animacionesTexto = AnimacionesTexto, musica = Musica, sonidos = Sonidos,

@@ -50,7 +50,7 @@ public class StoryboardApiTests : IClassFixture<SinLoginFactory>
                 new { id = "h", tipo = "hook", duracionSeg = 1.5, textoPrincipal = "¡Cuidado, ruge!", transicion = "zoom" },
                 new { id = "x", tipo = "exhibicion", duracionSeg = 3, productoId = id, fotoId, textoPrincipal = texto, camara = "zoom_in" },
                 new { id = "p", tipo = "precio", duracionSeg = 2, productoId = id, fotoId, efectos = new[] { "confeti" } },
-                new { id = "l", tipo = "llamado", duracionSeg = 2, textoPrincipal = "¡Pídelo ya!" },
+                new { id = "l", tipo = "llamado", duracionSeg = 2, textoPrincipal = "¡Pídelo ya!", transicion = "fundido" },
                 new { id = "c", tipo = "cierre_marca", duracionSeg = 2 },
             },
             cta = new { texto = "Envíanos un mensaje", canal = "mensaje_directo" },
@@ -58,7 +58,7 @@ public class StoryboardApiTests : IClassFixture<SinLoginFactory>
 
         var ok = await (await c.PostAsJsonAsync("/api/videos/storyboard/validar", new { productos = new[] { id }, storyboard = Storyboard(foto, "Dinosaurio Rex") })).Json();
         Assert.True(ok.GetProperty("valido").GetBoolean(), ok.ToString());
-        Assert.Equal(10.1m, ok.GetProperty("storyboard").Dec("duracionSeg")); // 10.5 − zoom 0.4
+        Assert.Equal(9.6m, ok.GetProperty("storyboard").Dec("duracionSeg")); // 10.5 − zoom 0.4 − fundido 0.5 (sin transición = corte seco)
 
         var mal = await (await c.PostAsJsonAsync("/api/videos/storyboard/validar", new { productos = new[] { id }, storyboard = Storyboard("foto-ajena", "Envío gratis hoy") })).Json();
         Assert.False(mal.GetProperty("valido").GetBoolean());

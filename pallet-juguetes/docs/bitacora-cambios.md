@@ -2,6 +2,24 @@
 
 Formato: fecha · versión · cambios · impacto en datos.
 
+## 2026-12-27 · Videos: calidad, validaciones y exportación MP4 del anuncio (Fase 7)
+
+**Agregado**:
+- Tarjeta «4. Calidad y exportación» en el editor de anuncios: 7 revisiones (fotos originales, identidad, textos legibles, sin cortes abruptos, sincronización audiovisual, cierre con llamado e identidad, formato).
+- Exportar el anuncio a MP4 1080 × 1920, 30 FPS, H.264 y AAC, y vista previa en video a media resolución.
+- Verificación automática del archivo terminado. Si no cumple el formato, se borra y no se entrega.
+- Tamaño mínimo de texto (48 px) medido con el mismo cálculo con el que se dibuja.
+- El historial muestra el título del anuncio y la marca «Verificado».
+- Endpoint `POST /api/videos/anuncios/generar`; `/anuncios/vista` devuelve la revisión de calidad.
+
+**Cambiado**: como máximo 2 cortes secos por anuncio y ninguno hacia el cierre de marca (validador, motor por reglas e instrucciones a Claude).
+
+**Corregido**: el error de un render mostraba la última línea técnica en lugar del motivo.
+
+**Dependencias**: ninguna nueva. **Configuración opcional**: `REMOTION_BROWSER`.
+
+**Impacto en datos**: el historial (`datos/videos/historial.json`) gana los campos opcionales `titulo` y `calidad`; los registros anteriores siguen funcionando. **Documentación**: `docs/07-videos-arquitectura.md` (sección Fase 7).
+
 ## 2026-12-27 · Videos: editor de anuncios con vista previa sin render (Fase 6)
 
 **Agregado** (el video carrusel actual no cambia; queda en su propia pestaña):

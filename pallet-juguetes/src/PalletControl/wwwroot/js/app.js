@@ -44,7 +44,7 @@ function api(method,url,body){
       if(r.status===204)return null;
       return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
         if(r.status===401&&url.indexOf('auth/')!==0){mostrarAcceso();throw {mensaje:'Tu sesión terminó. Inicia sesión de nuevo.',status:401}}
-        if(!r.ok){var m=(j&&(j.mensaje||j.title))||('Error '+r.status);throw {mensaje:m,status:r.status}}
+        if(!r.ok){var m=(j&&(j.mensaje||j.title))||('Error '+r.status);throw {mensaje:m,status:r.status,datos:j}}
         return j});
     },function(){throw {mensaje:'No hay conexión con el servidor. Revisen que la aplicación siga abierta en la computadora principal.'}});
 }

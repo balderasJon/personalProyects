@@ -1,8 +1,8 @@
 import React from 'react';
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { renglonesAjustados } from '../tema';
 import type { AnimacionTextoId, PerfilId } from '../storyboard/tipos';
 import { estiloPerfil } from './estilo';
+import { renglonesTexto, type MedidaTexto } from './medidas';
 import { resorte } from './movimiento';
 import type { ColoresIdentidad } from './tipos';
 
@@ -14,13 +14,13 @@ const limitar = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
  */
 export const TextoAnimado: React.FC<{
   texto: string; animacion: AnimacionTextoId; perfil: PerfilId; colores: ColoresIdentidad;
-  ancho: number; tamMax: number; maxCar?: number; inicio?: number; enfasis?: boolean; tipografia?: string;
-}> = ({ texto, animacion, perfil, colores, ancho, tamMax, maxCar = 14, inicio = 0, enfasis = true, tipografia }) => {
+  /** Medidas de medidas.ts (las mismas que revisa la calidad). */
+  medida: MedidaTexto; inicio?: number; enfasis?: boolean; tipografia?: string;
+}> = ({ texto, animacion, perfil, colores, medida, inicio = 0, enfasis = true, tipografia }) => {
   const frame = useCurrentFrame() - inicio;
   const { fps } = useVideoConfig();
   const est = estiloPerfil(perfil, tipografia);
-  const t = est.mayusculas ? texto.toLocaleUpperCase('es-MX') : texto;
-  const renglones = renglonesAjustados(t, ancho, maxCar, tamMax, est.proporcion + est.espaciado / 100);
+  const { texto: t, renglones } = renglonesTexto(texto, perfil, tipografia, medida);
   const config = resorte(perfil);
   let palabra = 0;
   const totalCar = t.length;

@@ -4,6 +4,7 @@ import { TextoAnimado } from '../TextoAnimado';
 import { textoSecundario } from '../estilo';
 import { FotoProducto } from '../FotoProducto';
 import { Marco, useArea, useCamara, useEntradaSalida, type PropsEscena } from './Marco';
+import { medidaTexto } from '../medidas';
 
 /** Gancho inicial: frase corta y grande para detener el scroll; si trae foto, un adelanto del producto. */
 export const HookScene: React.FC<PropsEscena> = (p) => {
@@ -20,7 +21,7 @@ export const HookScene: React.FC<PropsEscena> = (p) => {
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 40, padding: '0 70px' }}>
         <div style={{ ...estilo, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24 }}>
           <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
-            ancho={a.ancho * 0.88} tamMax={fotoUrl ? 130 : 160} maxCar={12} />
+            medida={medidaTexto('hook', { conFoto: !!fotoUrl })} />
           {escena.textoSecundario && <div style={textoSecundario(colores, 54, anuncio.identidad.tipografia)}>{escena.textoSecundario}</div>}
         </div>
         {fotoUrl && (

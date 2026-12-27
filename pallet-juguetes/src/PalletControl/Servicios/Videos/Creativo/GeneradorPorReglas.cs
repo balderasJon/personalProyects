@@ -83,6 +83,7 @@ public static class GeneradorPorReglas
         cierre.Transicion = "corte";
         escenas.Add(cierre);
 
+        SinCortesAbruptos(escenas, perfil);
         AjustarDuracion(escenas, s.DuracionSeg);
         return new StoryboardAnuncio
         {
@@ -128,7 +129,29 @@ public static class GeneradorPorReglas
             case "exhibicion" or "detalle" when e.ProductoId is not null && ctx.Productos.TryGetValue(e.ProductoId, out var p) && p.FotoIds.Count > 1:
                 nueva.FotoId = p.FotoIds.Where(f => f != e.FotoId).OrderBy(f => f).First(); break;
         }
+        // Sin cortes abruptos: la escena regenerada no puede sumar un corte seco de más ni cortar hacia el cierre.
+        if (nueva.Transicion == "corte" && s.Escenas is { } todas)
+        {
+            var pos = todas.FindIndex(x => x.Id == e.Id);
+            var antesDelCierre = pos >= 0 && pos + 1 < todas.Count && todas[pos + 1].Tipo == "cierre_marca";
+            var otros = todas.Take(Math.Max(0, todas.Count - 1)).Count(x => x.Id != e.Id && x.Transicion == "corte");
+            if (antesDelCierre || otros >= CatalogoCreativo.MaxCortesSecos) nueva.Transicion = Suave(perfil);
+        }
         return nueva;
+    }
+
+    /// <summary>Transición del perfil que no es corte seco (la entrada al cierre y los cortes que pasan del máximo).</summary>
+    private static string Suave(PerfilCreativo perfil) => perfil.Transiciones.FirstOrDefault(x => x != "corte") ?? "fundido";
+
+    /// <summary>Como máximo <see cref="CatalogoCreativo.MaxCortesSecos"/> cortes secos y ninguno hacia el cierre de marca.</summary>
+    private static void SinCortesAbruptos(List<EscenaStoryboard> escenas, PerfilCreativo perfil)
+    {
+        var cortes = 0;
+        for (var i = 0; i < escenas.Count - 1; i++)
+        {
+            if (escenas[i].Transicion != "corte") continue;
+            if (i == escenas.Count - 2 || ++cortes > CatalogoCreativo.MaxCortesSecos) escenas[i].Transicion = Suave(perfil);
+        }
     }
 
     /// <summary>Primera frase de la descripción si es corta y no lleva símbolos; si no, la categoría real.</summary>

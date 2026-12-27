@@ -202,6 +202,7 @@ public static class VideosApi
                 h.Id, h.CreadoUtc, h.TerminadoUtc, h.Usuario, h.Modalidad, modalidadNombre = Modalidades.Nombre(h.Modalidad), h.Categoria,
                 h.Formato, formatoNombre = FormatosVideo.Buscar(h.Formato)?.Nombre ?? h.Formato, h.Estado, h.Progreso, h.Etapa, h.Error,
                 h.Archivo, h.Bytes, h.DuracionSeg, totalProductos = h.Productos.Count, h.Productos,
+                h.Titulo, h.Calidad,
                 existe = AlmacenVideos.Archivo(alm.Salidas, h.Archivo) is not null,
             })));
         api.MapDelete("/historial/{id}", async (string id, AlmacenVideos alm, RenderizadorVideos rend) =>

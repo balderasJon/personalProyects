@@ -41,7 +41,7 @@ public class MotorCreativoTests
     private static SolicitudCreativa Sol(string perfil = "explosivo", string tipo = "producto_individual", params string[] ids) =>
         new(ids.Length == 0 ? ["p1"] : ids, perfil, tipo, 15m);
 
-    private static object Escena(string id, string tipo, decimal d, string texto = "", string? prod = null, string? foto = null, string tr = "corte") => new
+    private static object Escena(string id, string tipo, decimal d, string texto = "", string? prod = null, string? foto = null, string tr = "destello") => new
     {
         id, tipo, duracionSeg = d, productoId = prod, fotoId = foto, textoPrincipal = texto, textoSecundario = (string?)null, animacionTexto = "rebote",
         entrada = "escala_rebote", salida = "ninguna", camara = "zoom_in", transicion = tr, efectos = new[] { "rayos" }, sonidos = new[] { "impacto" },
@@ -209,5 +209,29 @@ public class MotorCreativoTests
         var con = new ModeloClaude(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Videos:Claude:ApiKey"] = "x", ["Videos:Claude:Modelo"] = "otro" }).Build(), NullLogger<ModeloClaude>.Instance);
         Assert.True(con.Disponible);
         Assert.Equal("otro", con.Modelo);
+    }
+
+    [Fact]
+    public void Reglas_SinCortesAbruptos_EnTodosLosPerfiles()
+    {
+        foreach (var perfil in CatalogoCreativo.Perfiles)
+            foreach (var tipo in new[] { "producto_individual", "carrusel" })
+                for (var v = 0; v < 6; v++)
+                {
+                    var ids = tipo == "carrusel" ? new[] { "p1", "p2", "p3" } : new[] { "p1" };
+                    var sb = GeneradorPorReglas.Generar(new SolicitudCreativa(ids, perfil.Id, tipo, 15m), Ctx(), v);
+                    var e = sb.Escenas!;
+                    Assert.True(e.Take(e.Count - 1).Count(x => x.Transicion == "corte") <= CatalogoCreativo.MaxCortesSecos, $"{perfil.Id}/{tipo}/{v}");
+                    Assert.NotEqual("corte", e[^2].Transicion);
+                    Assert.True(ValidadorStoryboard.Validar(sb, Ctx()).Valido, $"{perfil.Id}/{tipo}/{v}");
+                    // Regenerar cualquier escena tampoco agrega cortes de más
+                    for (var k = 0; k < e.Count; k++)
+                    {
+                        var copia = JsonSerializer.Deserialize<StoryboardAnuncio>(JsonSerializer.Serialize(sb, Json), Json)!;
+                        copia.Escenas![k] = GeneradorPorReglas.Variante(copia.Escenas[k], copia, Ctx(), v);
+                        Assert.True(copia.Escenas.Take(copia.Escenas.Count - 1).Count(x => x.Transicion == "corte") <= CatalogoCreativo.MaxCortesSecos);
+                        Assert.NotEqual("corte", copia.Escenas[^2].Transicion);
+                    }
+                }
     }
 }

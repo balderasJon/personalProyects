@@ -4,6 +4,7 @@ import { TextoAnimado } from '../TextoAnimado';
 import { textoSecundario } from '../estilo';
 import { FotoProducto } from '../FotoProducto';
 import { Marco, useArea, useCamara, useEntradaSalida, type PropsEscena } from './Marco';
+import { medidaTexto } from '../medidas';
 
 /** Exhibición: la fotografía original como protagonista, con el texto principal debajo. */
 export const ProductShowcaseScene: React.FC<PropsEscena> = (p) => {
@@ -28,7 +29,7 @@ export const ProductShowcaseScene: React.FC<PropsEscena> = (p) => {
         </div>
         <div style={{ minHeight: altoTexto * 0.6, marginTop: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, ...estiloTexto }}>
           {escena.textoPrincipal && <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
-            ancho={a.ancho} tamMax={100} maxCar={18} inicio={6} />}
+            medida={medidaTexto('exhibicion')} inicio={6} />}
           {escena.textoSecundario && <div style={{ ...textoSecundario(colores, 50, anuncio.identidad.tipografia), maxWidth: a.ancho }}>{escena.textoSecundario}</div>}
         </div>
       </AbsoluteFill>

@@ -247,7 +247,7 @@ function seguir(id){
       var url='/api/videos/trabajos/'+encodeURIComponent(t.id)+'/archivo';
       el.innerHTML='<div class="vid-listo"><video src="'+url+'" controls playsinline class="vid-player"></video>'+
         '<div class="row"><a class="btn primary" href="'+url+'?descargar=true" download><i class="bi bi-download" aria-hidden="true"></i>Descargar MP4</a>'+
-        '<span class="small muted">'+(t.vistaPrevia?'Vista previa (media resolución, no se guarda en el historial)':'Guardado en el historial')+' · '+seg(t.duracionSeg)+' · '+mb(t.bytes)+'</span></div></div>';
+        '<span class="small muted">'+(t.vistaPrevia?'Vista previa (media resolución, no se guarda en el historial)':'Guardado en el historial')+' · '+seg(t.duracionSeg)+' · '+mb(t.bytes)+'</span>'+verificado(t)+'</div></div>';
       st.trabajo=null;cargarHistorial();return;
     }
     if(t.estado==='error'||t.estado==='cancelado'){el.innerHTML='<div class="callout sun"><b>'+(t.estado==='error'?'No se pudo generar el video.':'Cancelado.')+'</b> '+esc(t.error||'')+'</div>';st.trabajo=null;cargarHistorial();return}
@@ -258,6 +258,22 @@ function seguir(id){
   },function(e){err(e);st.trabajo=null});
 }
 
+/* ---------------- calidad (Fase 7) ---------------- */
+var ICONO_CALIDAD={ok:'bi-check-circle-fill',aviso:'bi-exclamation-triangle-fill',error:'bi-x-octagon-fill'};
+/* Lista de revisiones de calidad: resumen (qué se garantiza) y problemas (qué falta).
+   extra[id] = {nivel, problemas[]} agrega lo medido en el navegador (legibilidad de cada texto). */
+function calidadHtml(revs,extra){
+  if(!revs||!revs.length)return '';
+  var orden={ok:0,aviso:1,error:2};
+  return '<ul class="vid-calidad">'+revs.map(function(r){var x=extra&&extra[r.id],probs=(r.problemas||[]).concat(x?x.problemas:[]);
+    var est=x&&orden[x.nivel]>orden[r.estado]?x.nivel:r.estado;
+    return '<li class="'+esc(est)+'"><i class="bi '+(ICONO_CALIDAD[est]||'bi-circle')+'" aria-hidden="true"></i><div><b>'+esc(r.nombre)+'</b>'+
+      '<span class="small muted"> '+esc(r.resumen)+'</span>'+(probs.length?'<ul class="small">'+probs.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul>':'')+'</div></li>'}).join('')+'</ul>';
+}
+/* Marca corta del archivo verificado (historial y resultado). */
+function verificado(v){var a=(v.calidad||[]).filter(function(r){return r.id==='archivo'})[0];if(!a)return '';
+  return ' <span class="vid-verif '+esc(a.estado)+'" title="'+esc(a.resumen+' '+(a.problemas||[]).join(' '))+'"><i class="bi '+(ICONO_CALIDAD[a.estado]||'')+'" aria-hidden="true"></i> '+(a.estado==='ok'?'Verificado':'Revisar')+'</span>'}
+
 /* ---------------- historial ---------------- */
 function cargarHistorial(){PC.api('GET','videos/historial').then(function(h){st.historial=h;historial()},function(){})}
 function historial(){
@@ -265,9 +281,9 @@ function historial(){
   var h=st.historial||[];
   el.innerHTML=h.length?'<div class="vid-tw"><table class="dtab"><thead><tr><th>Fecha</th><th>Video</th><th>Juguetes</th><th>Estado</th><th></th></tr></thead><tbody>'+h.map(function(v){
     var url='/api/videos/trabajos/'+encodeURIComponent(v.id)+'/archivo';
-    return '<tr><td class="small">'+esc(fecha(v.creadoUtc))+'</td><td>'+esc(v.modalidadNombre)+(v.categoria?' · '+esc(v.categoria):'')+'<div class="small muted">'+esc(v.formatoNombre)+' · '+seg(v.duracionSeg)+(v.bytes?' · '+mb(v.bytes):'')+'</div></td>'+
+    return '<tr><td class="small">'+esc(fecha(v.creadoUtc))+'</td><td>'+esc(v.modalidadNombre)+(v.categoria?' · '+esc(v.categoria):'')+(v.titulo?' · '+esc(v.titulo):'')+'<div class="small muted">'+esc(v.formatoNombre)+' · '+seg(v.duracionSeg)+(v.bytes?' · '+mb(v.bytes):'')+'</div></td>'+
       '<td><details><summary class="small">'+v.totalProductos+'</summary><ul class="small" style="margin:4px 0;padding-left:16px">'+v.productos.map(function(p){return '<li>'+esc(p.nombre)+' — '+money(p.precio)+'</li>'}).join('')+'</ul></details></td>'+
-      '<td><span class="pill '+(v.estado==='listo'?'entregado':v.estado==='error'?'cancelado':'apartado')+'">'+esc(ESTADOS[v.estado]||v.estado)+'</span>'+(v.error?'<div class="small muted">'+esc(v.error)+'</div>':'')+'</td>'+
+      '<td><span class="pill '+(v.estado==='listo'?'entregado':v.estado==='error'?'cancelado':'apartado')+'">'+esc(ESTADOS[v.estado]||v.estado)+'</span>'+verificado(v)+(v.error?'<div class="small muted">'+esc(v.error)+'</div>':'')+'</td>'+
       '<td class="row">'+(v.estado==='listo'&&v.existe?'<a class="btn sm" href="'+url+'" target="_blank" rel="noopener">Ver</a><a class="btn sm" href="'+url+'?descargar=true" download>Descargar</a>':'')+
       '<button class="btn sm danger" type="button" data-borrar="'+esc(v.id)+'" aria-label="Borrar">✕</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted small">Aún no hay videos generados.</p>';
 }
@@ -328,5 +344,5 @@ function mostrarPestana(p){pestana=p;try{localStorage.setItem('pallet-videos-pes
 document.addEventListener('click',function(e){var b=e.target.closest('[data-vsub]');if(b)mostrarPestana(b.dataset.vsub)});
 mostrarPestana(pestana);
 
-window.PCVID={render:render,salir:function(){if(window.PCVIDANUNCIO)window.PCVIDANUNCIO.detener()}};
+window.PCVID={render:render,calidadHtml:calidadHtml,verificado:verificado,recargarHistorial:function(){cargarHistorial()},salir:function(){if(window.PCVIDANUNCIO)window.PCVIDANUNCIO.detener()}};
 })();

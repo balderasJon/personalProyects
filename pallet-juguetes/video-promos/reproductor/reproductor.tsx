@@ -6,6 +6,7 @@
  * API global (la usa wwwroot/js/videos.js):
  *   const r = window.PCReproductor.montar(elemento, props, { staticBase });
  *   r.actualizar(props); r.irA(segundos); r.segundoActual(); r.destruir();
+ *   window.PCReproductor.revisarTextos(props)  → legibilidad (misma regla que el render)
  */
 import { Player, type PlayerRef } from '@remotion/player';
 import React from 'react';
@@ -13,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import { AnuncioVideo, duracionAnuncio } from '../src/anuncio/AnuncioVideo';
 import type { PropsAnuncio } from '../src/anuncio/tipos';
 import { CATALOGO } from '../src/storyboard/catalogo';
+import { revisarTextos } from '../src/anuncio/calidad';
 
 const FPS = CATALOGO.fps;
 
@@ -66,4 +68,4 @@ const montar = (elemento: HTMLElement, inicial: PropsAnuncio, opciones: Opciones
   };
 };
 
-(window as unknown as { PCReproductor: unknown }).PCReproductor = { montar, version: 1 };
+(window as unknown as { PCReproductor: unknown }).PCReproductor = { montar, revisarTextos, version: 2 };

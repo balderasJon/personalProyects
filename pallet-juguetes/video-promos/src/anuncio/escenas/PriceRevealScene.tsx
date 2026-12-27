@@ -6,6 +6,7 @@ import { FotoProducto } from '../FotoProducto';
 import { resorte } from '../movimiento';
 import { TextoAnimado } from '../TextoAnimado';
 import { Marco, useArea, useCamara, useEntradaSalida, type PropsEscena } from './Marco';
+import { medidaTexto } from '../medidas';
 
 /** Cuadro en que el precio termina de revelarse (los sonidos «pop» se alinean a este momento). */
 export const CUADRO_REVELADO = 22;
@@ -51,7 +52,7 @@ export const PriceRevealScene: React.FC<PropsEscena> = (p) => {
           {producto.nombre}
         </div>
         {escena.textoPrincipal && <TextoAnimado tipografia={anuncio.identidad.tipografia} texto={escena.textoPrincipal} animacion={escena.animacionTexto} perfil={perfil} colores={colores}
-          ancho={a.ancho} tamMax={84} maxCar={20} inicio={2} enfasis={false} />}
+          medida={medidaTexto('precio')} inicio={2} enfasis={false} />}
         <div style={{
           transform: `scale(${pop * latido}) rotate(${perfil === 'explosivo' || perfil === 'divertido' ? -3 : 0}deg)`,
           background: perfil === 'premium' ? 'transparent' : `linear-gradient(180deg, ${colores.acento}, ${colores.acento}dd)`,
